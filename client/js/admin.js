@@ -11,6 +11,8 @@ const adminState = {
   usersSearch: '',
   scoresPage: 1,
   scoresTotal: 0,
+  auditPage: 1,
+  auditTotal: 0,
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -98,6 +100,8 @@ function bindAdminEvents() {
   const usersNextBtn = document.getElementById('btn-users-next');
   const scoresPrevBtn = document.getElementById('btn-scores-prev');
   const scoresNextBtn = document.getElementById('btn-scores-next');
+  const auditPrevBtn = document.getElementById('btn-audit-prev');
+  const auditNextBtn = document.getElementById('btn-audit-next');
 
   if (refreshBtn) {
     refreshBtn.addEventListener('click', () => {
@@ -164,13 +168,32 @@ function bindAdminEvents() {
       }
     });
   }
+
+  if (auditPrevBtn) {
+    auditPrevBtn.addEventListener('click', () => {
+      if (adminState.auditPage > 1) {
+        adminState.auditPage -= 1;
+        loadAuditLogs();
+      }
+    });
+  }
+
+  if (auditNextBtn) {
+    auditNextBtn.addEventListener('click', () => {
+      const totalPages = Math.max(1, Math.ceil(adminState.auditTotal / PAGE_LIMIT));
+      if (adminState.auditPage < totalPages) {
+        adminState.auditPage += 1;
+        loadAuditLogs();
+      }
+    });
+  }
 }
 
 /**
- * Reloads stats, users table, and scores table in parallel.
+ * Reloads stats, users table, scores table, and audit log in parallel.
  */
 async function refreshAllData() {
-  await Promise.all([loadStats(), loadUsers(), loadScores()]);
+  await Promise.all([loadStats(), loadUsers(), loadScores(), loadAuditLogs()]);
 }
 
 /**
@@ -433,7 +456,7 @@ async function handleRoleChange(user, nextRole) {
       body: { role: nextRole },
     });
     showAlert(res.message || `Updated ${user.username} to ${nextRole}.`, 'success');
-    await Promise.all([loadStats(), loadUsers()]);
+    await Promise.all([loadStats(), loadUsers(), loadAuditLogs()]);
   } catch (err) {
     showAlert(err.message || 'Failed to update user role.', 'error');
   }
@@ -461,7 +484,7 @@ async function handleStatusChange(user, nextStatus) {
       body: { status: nextStatus },
     });
     showAlert(res.message || `Account ${nextStatus}.`, 'success');
-    await Promise.all([loadStats(), loadUsers()]);
+    await Promise.all([loadStats(), loadUsers(), loadAuditLogs()]);
   } catch (err) {
     showAlert(err.message || 'Failed to update user status.', 'error');
   }
@@ -484,6 +507,7 @@ async function handleForceLogout(user) {
       method: 'POST',
     });
     showAlert(res.message || `Logged out ${user.username}.`, 'success');
+    await loadAuditLogs();
   } catch (err) {
     showAlert(err.message || 'Failed to force logout user.', 'error');
   }
@@ -625,4 +649,77 @@ function formatDateTime(iso) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+/**
+ * Fetches paginated audit logs and renders the audit log table.
+ */
+async function loadAuditLogs() {
+  const tbody = document.getElementById('audit-table-body');
+  if (!tbody) return;
+
+  try {
+    const params = new URLSearchParams({
+      page: String(adminState.auditPage),
+      limit: String(PAGE_LIMIT),
+    });
+    const data = await window.API.jsonFetch(`/api/admin/audit-logs?${params.toString()}`);
+
+    adminState.auditTotal = data.total || 0;
+    renderAuditTable(tbody, data.logs || []);
+    updatePaginationControls(
+      'audit-page-info',
+      'btn-audit-prev',
+      'btn-audit-next',
+      adminState.auditPage,
+      adminState.auditTotal
+    );
+  } catch (err) {
+    renderEmptyRow(tbody, 5, err.message || 'Failed to load audit logs.');
+  }
+}
+
+/**
+ * Renders audit log rows safely using textContent.
+ * @param {HTMLElement} tbody
+ * @param {Array} logs
+ */
+function renderAuditTable(tbody, logs) {
+  tbody.textContent = '';
+
+  if (logs.length === 0) {
+    renderEmptyRow(tbody, 5, 'No administrative actions recorded yet.');
+    return;
+  }
+
+  for (const log of logs) {
+    const tr = document.createElement('tr');
+
+    const tdTime = document.createElement('td');
+    tdTime.textContent = formatDateTime(log.createdAt);
+    tr.appendChild(tdTime);
+
+    const tdAdmin = document.createElement('td');
+    const adminStrong = document.createElement('strong');
+    adminStrong.textContent = log.adminUsername;
+    tdAdmin.appendChild(adminStrong);
+    tr.appendChild(tdAdmin);
+
+    const tdAction = document.createElement('td');
+    const actionBadge = document.createElement('span');
+    actionBadge.className = 'badge badge-info';
+    actionBadge.textContent = log.action;
+    tdAction.appendChild(actionBadge);
+    tr.appendChild(tdAction);
+
+    const tdTarget = document.createElement('td');
+    tdTarget.textContent = log.targetType;
+    tr.appendChild(tdTarget);
+
+    const tdDetails = document.createElement('td');
+    tdDetails.textContent = log.details;
+    tr.appendChild(tdDetails);
+
+    tbody.appendChild(tr);
+  }
 }

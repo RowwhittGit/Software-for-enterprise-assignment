@@ -169,6 +169,41 @@
           </div>
         </div>
       </section>
+
+      <!-- Audit Log Section -->
+      <section class="card admin-section-card" aria-label="Audit Log">
+        <div class="admin-section-header">
+          <h2 class="section-title">Audit Log</h2>
+          <span class="text-muted text-small">Chronological record of administrative actions.</span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Admin</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body">
+              <tr>
+                <td colspan="5" class="text-center text-muted">Loading audit logs...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-pagination">
+          <span id="audit-page-info" class="text-muted text-small">Page 1 of 1</span>
+          <div class="pagination-buttons">
+            <button id="btn-audit-prev" class="btn btn-secondary btn-sm" type="button" disabled>Previous</button>
+            <button id="btn-audit-next" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
