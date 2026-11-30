@@ -7,6 +7,7 @@ const User = require('../models/User');
 const Score = require('../models/Score');
 const RefreshToken = require('../models/RefreshToken');
 const GameSession = require('../models/GameSession');
+const AuditLog = require('../models/AuditLog');
 const leaderboardEvents = require('../services/leaderboardEvents');
 const { fetchTopLeaderboard } = require('./score.controller');
 
@@ -39,6 +40,24 @@ function parsePagination(query) {
   const skip = (page - 1) * limit;
 
   return { page, limit, skip };
+}
+
+/**
+ * Records an administrative action in the AuditLog collection.
+ * Wrapped in try/catch so audit persistence issues are logged clearly.
+ */
+async function recordAuditLog(adminId, action, targetType, targetId, details) {
+  try {
+    await AuditLog.create({
+      admin: adminId,
+      action,
+      targetType,
+      targetId,
+      details,
+    });
+  } catch (err) {
+    console.error('AuditLog write error:', err.message);
+  }
 }
 
 /**
@@ -178,6 +197,14 @@ async function updateUserRole(req, res) {
     targetUser.role = role;
     await targetUser.save();
 
+    await recordAuditLog(
+      req.currentUser._id,
+      'UPDATE_ROLE',
+      'user',
+      targetUser._id,
+      `Changed ${targetUser.username} role from ${currentRole} to ${role}`
+    );
+
     return res.status(200).json({
       message: 'User role updated',
       user: {
@@ -224,6 +251,7 @@ async function updateUserStatus(req, res) {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    const previousStatus = targetUser.status || 'active';
     targetUser.status = status;
     await targetUser.save();
 
@@ -234,6 +262,14 @@ async function updateUserStatus(req, res) {
         GameSession.deleteMany({ user: targetUser._id, status: 'active' }),
       ]);
     }
+
+    await recordAuditLog(
+      req.currentUser._id,
+      'UPDATE_STATUS',
+      'user',
+      targetUser._id,
+      `Changed ${targetUser.username} status from ${previousStatus} to ${status}`
+    );
 
     return res.status(200).json({
       message: `User account ${status}`,
@@ -271,6 +307,14 @@ async function forceLogoutUser(req, res) {
     }
 
     const result = await RefreshToken.deleteMany({ user: targetUser._id });
+
+    await recordAuditLog(
+      req.currentUser._id,
+      'FORCE_LOGOUT',
+      'user',
+      targetUser._id,
+      `Forced logout for ${targetUser.username} (${result.deletedCount} session(s) revoked)`
+    );
 
     return res.status(200).json({
       message: `Revoked ${result.deletedCount} active session(s) for ${targetUser.username}`,
@@ -346,7 +390,20 @@ async function deleteScore(req, res) {
       .lean();
 
     const newHighScore = topRemaining ? topRemaining.score : 0;
-    await User.findByIdAndUpdate(deletedScore.user, { highScore: newHighScore });
+    const updatedUser = await User.findByIdAndUpdate(
+      deletedScore.user,
+      { highScore: newHighScore },
+      { new: true }
+    ).select('username');
+
+    const ownerName = updatedUser ? updatedUser.username : deletedScore.user.toString();
+    await recordAuditLog(
+      req.currentUser._id,
+      'DELETE_SCORE',
+      'score',
+      deletedScore._id,
+      `Deleted ${deletedScore.score} pts (${deletedScore.difficulty}) score for ${ownerName}`
+    );
 
     // Notify connected SSE clients so the live leaderboard reflects the removal
     try {
@@ -366,6 +423,46 @@ async function deleteScore(req, res) {
   }
 }
 
+/**
+ * GET /api/admin/audit-logs?page=&limit=
+ * Returns paginated audit log entries (newest first) with admin username.
+ */
+async function listAuditLogs(req, res) {
+  try {
+    const { page, limit, skip } = parsePagination(req.query);
+
+    const [logs, total] = await Promise.all([
+      AuditLog.find()
+        .populate('admin', 'username')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      AuditLog.countDocuments(),
+    ]);
+
+    const formattedLogs = logs.map((log) => ({
+      id: log._id,
+      adminUsername: log.admin && log.admin.username ? log.admin.username : 'Unknown Admin',
+      action: log.action,
+      targetType: log.targetType,
+      targetId: log.targetId,
+      details: log.details,
+      createdAt: log.createdAt,
+    }));
+
+    return res.status(200).json({
+      logs: formattedLogs,
+      page,
+      limit,
+      total,
+    });
+  } catch (error) {
+    console.error('Admin listAuditLogs error:', error.message);
+    return res.status(500).json({ error: 'Failed to retrieve audit logs' });
+  }
+}
+
 module.exports = {
   getStats,
   listUsers,
@@ -374,4 +471,5 @@ module.exports = {
   forceLogoutUser,
   listScores,
   deleteScore,
+  listAuditLogs,
 };

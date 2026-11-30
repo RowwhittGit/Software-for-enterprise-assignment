@@ -32,4 +32,7 @@ router.get('/scores', adminController.listScores);
 // DELETE /api/admin/scores/:id - delete a score and recalculate user highScore
 router.delete('/scores/:id', adminController.deleteScore);
 
+// GET /api/admin/audit-logs - paginated administrative audit trail
+router.get('/audit-logs', adminController.listAuditLogs);
+
 module.exports = router;
