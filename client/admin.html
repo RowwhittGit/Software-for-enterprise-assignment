@@ -1,0 +1,191 @@
+<!--
+  Purpose: Admin dashboard page for managing users, roles, account statuses, and moderating scores
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Banana Math Quest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="nav-brand" style="text-decoration: none; color: inherit;">
+        <span class="brand-icon">🍌</span>
+        <span class="brand-text">Banana Math Quest</span>
+      </a>
+
+      <div class="nav-user">
+        <a href="/index.html" class="btn btn-secondary btn-sm">Play Game</a>
+        <a href="/profile.html" class="btn btn-secondary btn-sm">Profile</a>
+        <span class="user-greeting">Admin: <strong id="nav-username">...</strong></span>
+        <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Loading / Access Guard -->
+    <div id="admin-loading" class="card text-center p-4">
+      <p class="text-muted">Verifying administrator access...</p>
+    </div>
+
+    <!-- Main Dashboard (hidden until admin role is verified) -->
+    <div id="admin-dashboard" class="admin-container hidden">
+      <div class="admin-header-row">
+        <div>
+          <h1 class="admin-title">Admin Dashboard</h1>
+          <p class="text-muted text-small">Manage player accounts, roles, active sessions, and leaderboard scores.</p>
+        </div>
+        <button id="btn-refresh-all" class="btn btn-secondary btn-sm" type="button">Refresh Data</button>
+      </div>
+
+      <!-- Feedback Banner -->
+      <div id="admin-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+      <!-- Platform Overview Stats -->
+      <section class="profile-section" aria-label="Platform Statistics">
+        <div class="stats-cards-grid admin-stats-grid">
+          <div class="stat-metric-card">
+            <span class="metric-icon">👥</span>
+            <div class="metric-details">
+              <span class="metric-title">Total Users</span>
+              <span id="stat-total-users" class="metric-value">0</span>
+              <span id="stat-users-sub" class="text-muted text-small">0 active &bull; 0 disabled</span>
+            </div>
+          </div>
+
+          <div class="stat-metric-card">
+            <span class="metric-icon">🎮</span>
+            <div class="metric-details">
+              <span class="metric-title">Games Completed</span>
+              <span id="stat-total-games" class="metric-value">0</span>
+            </div>
+          </div>
+
+          <div class="stat-metric-card">
+            <span class="metric-icon">⚡</span>
+            <div class="metric-details">
+              <span class="metric-title">Active Sessions</span>
+              <span id="stat-active-sessions" class="metric-value">0</span>
+            </div>
+          </div>
+
+          <div class="stat-metric-card">
+            <span class="metric-icon">🏆</span>
+            <div class="metric-details">
+              <span class="metric-title">Top Score</span>
+              <span id="stat-top-score" class="metric-value">0</span>
+              <span id="stat-top-player" class="text-muted text-small">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users Management Section -->
+      <section class="card admin-section-card" aria-label="User Management">
+        <div class="admin-section-header">
+          <h2 class="section-title">Users</h2>
+          <form id="user-search-form" class="admin-search-form">
+            <label for="user-search-input" class="sr-only">Search users by username or email</label>
+            <input
+              type="text"
+              id="user-search-input"
+              class="admin-search-input"
+              placeholder="Search username or email..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            <button type="button" id="btn-clear-search" class="btn btn-secondary btn-sm hidden">Clear</button>
+          </form>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>High Score</th>
+                <th>Games</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr>
+                <td colspan="8" class="text-center text-muted">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-pagination">
+          <span id="users-page-info" class="text-muted text-small">Page 1 of 1</span>
+          <div class="pagination-buttons">
+            <button id="btn-users-prev" class="btn btn-secondary btn-sm" type="button" disabled>Previous</button>
+            <button id="btn-users-next" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Scores Moderation Section -->
+      <section class="card admin-section-card" aria-label="Score Moderation">
+        <div class="admin-section-header">
+          <h2 class="section-title">Recent Scores</h2>
+          <span class="text-muted text-small">Deleting a score recalculates that player's high score and updates the live leaderboard.</span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Score</th>
+                <th>Difficulty</th>
+                <th>Correct</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="scores-table-body">
+              <tr>
+                <td colspan="6" class="text-center text-muted">Loading scores...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-pagination">
+          <span id="scores-page-info" class="text-muted text-small">Page 1 of 1</span>
+          <div class="pagination-buttons">
+            <button id="btn-scores-prev" class="btn btn-secondary btn-sm" type="button" disabled>Previous</button>
+            <button id="btn-scores-next" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <h3 id="confirm-modal-title" class="modal-title">Confirm Action</h3>
+      <p id="confirm-modal-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="btn-modal-confirm" class="btn btn-primary btn-sm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
