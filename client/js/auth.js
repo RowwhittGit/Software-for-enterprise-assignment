@@ -51,6 +51,12 @@ async function initGameAuth() {
       sessionStorage.setItem('banana_username', data.user.username);
       sessionStorage.setItem('banana_high_score', data.user.highScore);
 
+      // Show Admin navigation link only for administrator accounts
+      const adminLink = document.getElementById('nav-admin-link');
+      if (adminLink && data.user.role === 'admin') {
+        adminLink.classList.remove('hidden');
+      }
+
       // Load player's recent scores history
       if (window.Game && typeof window.Game.loadUserScores === 'function') {
         window.Game.loadUserScores();
