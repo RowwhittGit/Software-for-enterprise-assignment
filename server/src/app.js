@@ -10,6 +10,7 @@ const puzzleRoutes = require('./routes/puzzle.routes');
 const gameRoutes = require('./routes/game.routes');
 const scoreRoutes = require('./routes/score.routes');
 const leaderboardRoutes = require('./routes/leaderboard.routes');
+const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
@@ -39,6 +40,9 @@ app.use('/api/scores', scoreRoutes);
 
 // Public leaderboard API routes and real-time SSE stream
 app.use('/api/leaderboard', leaderboardRoutes);
+
+// Admin API routes (protected by requireAuth + requireRole('admin'))
+app.use('/api/admin', adminRoutes);
 
 // Health check endpoint to verify server status without touching the database
 app.get('/api/health', (req, res) => {
