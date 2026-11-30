@@ -14,6 +14,9 @@ const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
  * Handles POST /api/auth/register
  * Validates registration input, securely hashes the password with bcrypt,
  * and creates the new User document in MongoDB Atlas.
+ *
+ * Security: role and status are NEVER accepted from the request body.
+ * Every new account is created as role "user" and status "active".
  */
 async function register(req, res) {
   try {
@@ -59,6 +62,9 @@ async function register(req, res) {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
+    // Only these fields are accepted; role and status use schema defaults
+    // ("user" / "active"). This prevents privilege escalation via the
+    // registration endpoint — nobody can register as admin.
     const user = await User.create({
       username: trimmedUsername,
       email: trimmedEmail,
@@ -85,6 +91,8 @@ async function register(req, res) {
  * Handles POST /api/auth/login
  * Verifies credentials, generates a stateless JWT access token in the response body,
  * and sets an opaque refresh token in a secure httpOnly cookie with its SHA-256 hash stored in MongoDB.
+ *
+ * Disabled accounts are rejected with 403 before issuing any tokens.
  */
 async function login(req, res) {
   try {
@@ -114,6 +122,13 @@ async function login(req, res) {
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
       return res.status(401).json({ error: 'Invalid username/email or password' });
+    }
+
+    // Block disabled accounts AFTER credential verification.
+    // We use a distinct 403 status so the client can show a clear message.
+    // Existing database users without a status field are treated as "active".
+    if (user.status === 'disabled') {
+      return res.status(403).json({ error: 'Your account has been disabled. Contact an administrator.' });
     }
 
     // Generate short-lived stateless JWT access token (15m)
@@ -154,6 +169,9 @@ async function login(req, res) {
  * Handles POST /api/auth/refresh
  * Validates the refresh token from httpOnly cookie against the SHA-256 hash in MongoDB Atlas.
  * Implements token rotation: revokes the old refresh token and issues a new access token AND a new refresh token.
+ *
+ * Also checks the user's current status — if they have been disabled since
+ * the refresh token was issued, the token is revoked and the request is rejected.
  */
 async function refresh(req, res) {
   try {
@@ -184,6 +202,16 @@ async function refresh(req, res) {
       await RefreshToken.deleteOne({ _id: storedToken._id });
       res.clearCookie('refreshToken', tokenService.getRefreshTokenCookieOptions());
       return res.status(401).json({ error: 'User no longer exists' });
+    }
+
+    // Block disabled accounts during refresh. This ensures that even if an
+    // admin disables a user mid-session, the user cannot obtain new tokens.
+    // Existing users without a status field are treated as "active".
+    if (user.status === 'disabled') {
+      // Revoke all of this user's refresh tokens on disable-block
+      await RefreshToken.deleteMany({ user: user._id });
+      res.clearCookie('refreshToken', tokenService.getRefreshTokenCookieOptions());
+      return res.status(403).json({ error: 'Your account has been disabled. Contact an administrator.' });
     }
 
     // Token Rotation: Delete consumed token
@@ -241,6 +269,7 @@ async function logout(req, res) {
 /**
  * Handles GET /api/auth/me
  * Protected endpoint returning the profile of the currently authenticated player.
+ * Includes role so the client can conditionally show admin features.
  */
 async function getMe(req, res) {
   try {
@@ -256,6 +285,9 @@ async function getMe(req, res) {
         username: user.username,
         email: user.email,
         highScore: user.highScore,
+        // Return role so the client can show/hide the admin nav link.
+        // Existing users without a role field default to "user".
+        role: user.role || 'user',
         createdAt: user.createdAt,
       },
     });
