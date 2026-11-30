@@ -29,8 +29,8 @@ async function initProfilePage() {
     }
   }
 
-  // Load profile statistics
-  await loadProfileStats();
+  // Load profile statistics and check admin role in parallel
+  await Promise.all([loadProfileStats(), checkAdminNav()]);
 
   // Bind logout action
   if (logoutBtn) {
@@ -163,5 +163,22 @@ async function loadProfileStats() {
     if (historyLoading) {
       historyLoading.innerHTML = '<p class="text-danger">Failed to load statistics. Please refresh the page.</p>';
     }
+  }
+}
+
+/**
+ * Reveals the Admin navigation link when the authenticated user has role "admin".
+ */
+async function checkAdminNav() {
+  const adminLink = document.getElementById('nav-admin-link');
+  if (!adminLink) return;
+
+  try {
+    const meData = await window.API.jsonFetch('/api/auth/me');
+    if (meData && meData.user && meData.user.role === 'admin') {
+      adminLink.classList.remove('hidden');
+    }
+  } catch (err) {
+    // Non-fatal: leave admin link hidden
   }
 }
