@@ -45,6 +45,18 @@ const gameSessionSchema = new mongoose.Schema({
     default: 0,
     min: [0, 'Puzzles attempted cannot be negative'],
   },
+  // Current consecutive correct answers in this session (resets to 0 on miss/timeout)
+  streak: {
+    type: Number,
+    default: 0,
+    min: [0, 'Streak cannot be negative'],
+  },
+  // Highest consecutive streak achieved during this session
+  maxStreak: {
+    type: Number,
+    default: 0,
+    min: [0, 'Max streak cannot be negative'],
+  },
   // ID of the currently active puzzle challenge, or null if awaiting new puzzle
   currentPuzzleId: {
     type: String,
