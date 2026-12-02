@@ -1,5 +1,6 @@
 /**
- * Purpose: Core game loop and state management with difficulty selection, lives, and scoring
+ * AI-assisted (Antigravity)
+ * Purpose: Core game loop, on-screen keypad, keyboard shortcuts, timer progress bar, and game-over modal
  */
 
 // Game state variables
@@ -14,6 +15,9 @@ let currentStreak = 0;
 let currentStreakMultiplier = 1;
 let bestSessionStreak = 0;
 let isRoundProcessing = false;
+let currentRoundTimeLimit = 30;
+let lowTimeAnnounced = false;
+let isKeypadEnabled = false;
 
 // Difficulty configuration (time limit in seconds and label)
 const DIFFICULTY_CONFIG = {
@@ -25,8 +29,12 @@ const DIFFICULTY_CONFIG = {
 document.addEventListener('DOMContentLoaded', () => {
   const btnStart = document.getElementById('btn-start-game');
   const btnPlayAgain = document.getElementById('btn-play-again');
+  const btnViewLeaderboard = document.getElementById('btn-view-leaderboard');
+  const btnRetryPuzzle = document.getElementById('btn-retry-puzzle');
+  const btnClear = document.getElementById('btn-keypad-clear');
   const answerForm = document.getElementById('answer-form');
   const diffButtons = document.querySelectorAll('.btn-diff');
+  const keypadKeys = document.querySelectorAll('.keypad-key');
 
   // Handle difficulty selection on start screen
   diffButtons.forEach((btn) => {
@@ -46,6 +54,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // On-screen keypad digit selection
+  keypadKeys.forEach((keyBtn) => {
+    keyBtn.addEventListener('click', () => {
+      if (!isKeypadEnabled || isRoundProcessing || !isGameActive) return;
+      selectKeypadDigit(keyBtn.dataset.digit);
+    });
+  });
+
+  if (btnClear) {
+    btnClear.addEventListener('click', () => {
+      if (!isKeypadEnabled) return;
+      clearKeypadSelection();
+    });
+  }
+
   if (btnStart) {
     btnStart.addEventListener('click', () => {
       startGame();
@@ -58,7 +81,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Handle answer submission via Enter key or Submit button click
+  if (btnViewLeaderboard) {
+    btnViewLeaderboard.addEventListener('click', () => {
+      closeGameOverModal();
+      const sidebar = document.getElementById('scoreboard-sidebar');
+      if (sidebar) {
+        sidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  if (btnRetryPuzzle) {
+    btnRetryPuzzle.addEventListener('click', () => {
+      if (isGameActive && currentSessionId) {
+        fetchAndDisplayPuzzle();
+      }
+    });
+  }
+
+  // Handle answer submission via Submit button or Enter shortcut
   if (answerForm) {
     answerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -66,11 +107,142 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Global keyboard support for keypad (0-9, Enter, Backspace/Escape) and modal focus trap
+  document.addEventListener('keydown', handleGlobalKeydown);
+
+  // Sync HUD Best score from sessionStorage on initial load
+  updateBestScoreDisplay(sessionStorage.getItem('banana_high_score') || 0);
+
   // Load player's recent scores history if already authenticated
   if (window.API && window.API.getAccessToken()) {
     loadUserScores();
   }
 });
+
+/**
+ * Handles keyboard shortcuts during active rounds and focus trapping inside the Game Over modal.
+ * @param {KeyboardEvent} e
+ */
+function handleGlobalKeydown(e) {
+  const modalBackdrop = document.getElementById('game-over-screen');
+  const isModalOpen = modalBackdrop && !modalBackdrop.classList.contains('hidden');
+
+  if (isModalOpen) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeGameOverModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      trapModalFocus(e, modalBackdrop);
+    }
+    return;
+  }
+
+  if (!isGameActive || isRoundProcessing || !currentPuzzleId || !isKeypadEnabled) {
+    return;
+  }
+
+  // Avoid hijacking shortcuts if focus is inside a non-keypad form field
+  const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea') return;
+
+  if (e.key >= '0' && e.key <= '9') {
+    e.preventDefault();
+    selectKeypadDigit(e.key);
+  } else if (e.key === 'Backspace' || e.key === 'Escape') {
+    e.preventDefault();
+    clearKeypadSelection();
+  } else if (e.key === 'Enter') {
+    const answerInput = document.getElementById('answer-input');
+    if (answerInput && answerInput.value !== '') {
+      e.preventDefault();
+      handleAnswerSubmit();
+    }
+  }
+}
+
+/**
+ * Keeps Tab / Shift+Tab cycling within the open Game Over modal.
+ */
+function trapModalFocus(e, modalBackdrop) {
+  const focusable = Array.from(
+    modalBackdrop.querySelectorAll('button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])')
+  );
+  if (focusable.length === 0) return;
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+/**
+ * Selects a digit (0-9) on the on-screen keypad and stores it in #answer-input.
+ * @param {string} digit
+ */
+function selectKeypadDigit(digit) {
+  const answerInput = document.getElementById('answer-input');
+  const keypadKeys = document.querySelectorAll('.keypad-key');
+
+  if (answerInput) {
+    answerInput.value = String(digit);
+  }
+
+  keypadKeys.forEach((btn) => {
+    const isMatch = btn.dataset.digit === String(digit);
+    btn.classList.toggle('key-selected', isMatch);
+    btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+  });
+}
+
+/**
+ * Clears the currently selected keypad digit.
+ */
+function clearKeypadSelection() {
+  const answerInput = document.getElementById('answer-input');
+  const keypadKeys = document.querySelectorAll('.keypad-key');
+
+  if (answerInput) {
+    answerInput.value = '';
+  }
+
+  keypadKeys.forEach((btn) => {
+    btn.classList.remove('key-selected');
+    btn.setAttribute('aria-pressed', 'false');
+  });
+}
+
+/**
+ * Enables or disables all keypad digits, Clear, and Submit buttons.
+ * @param {boolean} disabled
+ */
+function setKeypadDisabled(disabled) {
+  isKeypadEnabled = !disabled;
+  const keypadKeys = document.querySelectorAll('.keypad-key');
+  const clearBtn = document.getElementById('btn-keypad-clear');
+  const submitBtn = document.getElementById('btn-submit-answer');
+
+  keypadKeys.forEach((btn) => {
+    btn.disabled = disabled;
+  });
+  if (clearBtn) clearBtn.disabled = disabled;
+  if (submitBtn) submitBtn.disabled = disabled;
+}
+
+/**
+ * Closes the Game Over modal and returns the arena to the start screen.
+ */
+function closeGameOverModal() {
+  resetToStartScreen();
+}
 
 /**
  * Displays a non-intrusive floating toast notification to the user
@@ -107,6 +279,8 @@ function resetToStartScreen() {
   currentStreak = 0;
   currentStreakMultiplier = 1;
   bestSessionStreak = 0;
+  setKeypadDisabled(true);
+  clearKeypadSelection();
   updateStreakDisplay();
 
   const startScreen = document.getElementById('start-screen');
@@ -164,11 +338,14 @@ async function startGame() {
       window.Timer.resetTimer();
     }
     const config = DIFFICULTY_CONFIG[currentDifficulty] || DIFFICULTY_CONFIG.easy;
+    currentRoundTimeLimit = config.timeLimit;
+    lowTimeAnnounced = false;
     if (difficultyBadge) difficultyBadge.textContent = config.label;
     updateTimerDisplay(config.timeLimit);
 
     updateLivesDisplay();
     updateScoreDisplay();
+    updateBestScoreDisplay(sessionStorage.getItem('banana_high_score') || 0);
     updateStreakDisplay();
     hideFeedback();
 
@@ -212,6 +389,17 @@ function updateScoreDisplay() {
 }
 
 /**
+ * Keeps the HUD Best cell synced with the player's verified personal best.
+ * @param {number|string} bestScore
+ */
+function updateBestScoreDisplay(bestScore) {
+  const hudBest = document.getElementById('hud-best-score');
+  if (hudBest) {
+    hudBest.textContent = String(bestScore || 0);
+  }
+}
+
+/**
  * Updates the streak indicator and active bonus multiplier in the game HUD
  */
 function updateStreakDisplay() {
@@ -228,19 +416,31 @@ function updateStreakDisplay() {
 }
 
 /**
- * Updates the HUD timer element with remaining seconds and toggles warning style
+ * Updates the HUD timer numerals, progress bar width/color, and one-time low-time aria warning
  */
 function updateTimerDisplay(secondsLeft) {
   const timerDisplay = document.getElementById('timer-display');
-  if (!timerDisplay) return;
+  const progressBar = document.getElementById('timer-progress-bar');
+  const warningSr = document.getElementById('timer-warning-sr');
 
   const displaySeconds = Math.max(0, secondsLeft);
-  timerDisplay.textContent = `${displaySeconds}s`;
 
-  if (displaySeconds <= 5) {
-    timerDisplay.classList.add('timer-warning');
-  } else {
-    timerDisplay.classList.remove('timer-warning');
+  if (timerDisplay) {
+    timerDisplay.textContent = `${displaySeconds}s`;
+    timerDisplay.classList.toggle('timer-warning', displaySeconds <= 5);
+  }
+
+  if (progressBar) {
+    const total = Math.max(1, currentRoundTimeLimit);
+    const pct = Math.max(0, Math.min(100, (displaySeconds / total) * 100));
+    progressBar.style.width = `${pct}%`;
+    progressBar.classList.toggle('timer-bar-danger', displaySeconds <= 5);
+    progressBar.classList.toggle('timer-bar-warn', displaySeconds > 5 && pct <= 50);
+  }
+
+  if (warningSr && displaySeconds === 5 && !lowTimeAnnounced) {
+    lowTimeAnnounced = true;
+    warningSr.textContent = '5 seconds remaining';
   }
 }
 
@@ -252,14 +452,10 @@ async function handleRoundTimeout() {
   if (!isGameActive || isRoundProcessing || !currentSessionId) return;
   isRoundProcessing = true;
 
-  // Stop timer and disable inputs
   if (window.Timer) {
     window.Timer.stopTimer();
   }
-  const answerInput = document.getElementById('answer-input');
-  const submitBtn = document.getElementById('btn-submit-answer');
-  if (answerInput) answerInput.disabled = true;
-  if (submitBtn) submitBtn.disabled = true;
+  setKeypadDisabled(true);
 
   try {
     const result = await window.API.jsonFetch(`/api/game/${currentSessionId}/answer`, {
@@ -316,7 +512,7 @@ async function handleRoundTimeout() {
 }
 
 /**
- * Fetches a visual puzzle for the active game session and renders it inside the game arena.
+ * Fetches a visual puzzle for the active game session and renders it inside the puzzle board.
  */
 async function fetchAndDisplayPuzzle() {
   if (!currentSessionId) {
@@ -325,20 +521,18 @@ async function fetchAndDisplayPuzzle() {
   }
 
   const puzzleSpinner = document.getElementById('puzzle-loading');
+  const puzzleError = document.getElementById('puzzle-error');
   const puzzleImg = document.getElementById('puzzle-image');
-  const answerInput = document.getElementById('answer-input');
-  const submitBtn = document.getElementById('btn-submit-answer');
+  const warningSr = document.getElementById('timer-warning-sr');
 
-  // Reset UI controls while fetching
   if (puzzleSpinner) puzzleSpinner.classList.remove('hidden');
+  if (puzzleError) puzzleError.classList.add('hidden');
   if (puzzleImg) puzzleImg.classList.add('hidden');
-  if (answerInput) {
-    answerInput.disabled = true;
-    answerInput.value = '';
-  }
-  if (submitBtn) submitBtn.disabled = true;
+  if (warningSr) warningSr.textContent = '';
 
-  // Stop active timer
+  clearKeypadSelection();
+  setKeypadDisabled(true);
+
   if (window.Timer) {
     window.Timer.stopTimer();
   }
@@ -348,20 +542,18 @@ async function fetchAndDisplayPuzzle() {
 
     currentPuzzleId = data.puzzleId;
     const timeLimit = data.timeLimit;
+    currentRoundTimeLimit = timeLimit;
+    lowTimeAnnounced = false;
     updateTimerDisplay(timeLimit);
 
     if (puzzleImg) {
       puzzleImg.onload = () => {
         isRoundProcessing = false;
         if (puzzleSpinner) puzzleSpinner.classList.add('hidden');
+        if (puzzleError) puzzleError.classList.add('hidden');
         puzzleImg.classList.remove('hidden');
-        if (answerInput) {
-          answerInput.disabled = false;
-          answerInput.focus();
-        }
-        if (submitBtn) submitBtn.disabled = false;
+        setKeypadDisabled(false);
 
-        // Start countdown timer with server timeLimit
         if (window.Timer) {
           window.Timer.startTimer(
             timeLimit,
@@ -370,6 +562,13 @@ async function fetchAndDisplayPuzzle() {
           );
         }
       };
+
+      puzzleImg.onerror = () => {
+        isRoundProcessing = false;
+        if (puzzleSpinner) puzzleSpinner.classList.add('hidden');
+        if (puzzleError) puzzleError.classList.remove('hidden');
+      };
+
       puzzleImg.src = data.question;
     }
   } catch (err) {
@@ -384,24 +583,22 @@ async function fetchAndDisplayPuzzle() {
       return;
     }
 
-    if (puzzleSpinner) {
-      puzzleSpinner.textContent = 'Failed to load puzzle. Please check your connection and refresh.';
-    }
+    if (puzzleSpinner) puzzleSpinner.classList.add('hidden');
+    if (puzzleError) puzzleError.classList.remove('hidden');
   }
 }
 
 /**
- * Submits the player's answer to the server for authoritative verification
+ * Submits the selected digit (0-9) to the server for authoritative verification
  */
 async function handleAnswerSubmit() {
   if (!isGameActive || !currentPuzzleId || isRoundProcessing || !currentSessionId) return;
 
   const answerInput = document.getElementById('answer-input');
-  const submitBtn = document.getElementById('btn-submit-answer');
   const rawAnswer = answerInput ? answerInput.value.trim() : '';
 
   if (rawAnswer === '') {
-    showFeedback('Please enter a digit from 0 to 9.', 'wrong');
+    showFeedback('Please tap a digit from 0 to 9 before submitting.', 'wrong');
     return;
   }
 
@@ -413,14 +610,11 @@ async function handleAnswerSubmit() {
 
   isRoundProcessing = true;
 
-  // Stop timer immediately on answer submission
   if (window.Timer) {
     window.Timer.stopTimer();
   }
 
-  // Disable controls during server roundtrip
-  if (answerInput) answerInput.disabled = true;
-  if (submitBtn) submitBtn.disabled = true;
+  setKeypadDisabled(true);
 
   try {
     const result = await window.API.jsonFetch(`/api/game/${currentSessionId}/answer`, {
@@ -492,8 +686,8 @@ async function endGame() {
   isGameActive = false;
   isRoundProcessing = false;
   currentSessionId = null;
+  setKeypadDisabled(true);
 
-  // Stop timer and remove warning indicators
   if (window.Timer) {
     window.Timer.stopTimer();
   }
@@ -510,6 +704,7 @@ async function endGame() {
   const finalDiffEl = document.getElementById('final-difficulty');
   const highScoreAlert = document.getElementById('high-score-alert');
   const navHighScore = document.getElementById('current-high-score');
+  const playAgainBtn = document.getElementById('btn-play-again');
 
   if (playArea) playArea.classList.add('hidden');
   hideFeedback();
@@ -518,7 +713,6 @@ async function endGame() {
     highScoreAlert.classList.add('hidden');
   }
 
-  // Pre-fill preliminary client values while waiting for final server confirmation
   if (finalScoreEl) finalScoreEl.textContent = currentScore;
   if (finalCorrectEl) finalCorrectEl.textContent = correctAnswersCount;
   if (finalMaxStreakEl) finalMaxStreakEl.textContent = bestSessionStreak;
@@ -527,7 +721,10 @@ async function endGame() {
     finalDiffEl.textContent = config.label;
   }
 
-  if (gameOverScreen) gameOverScreen.classList.remove('hidden');
+  if (gameOverScreen) {
+    gameOverScreen.classList.remove('hidden');
+    if (playAgainBtn) playAgainBtn.focus();
+  }
 
   if (sessionIdToFinish) {
     try {
@@ -552,10 +749,10 @@ async function endGame() {
         if (navHighScore) {
           navHighScore.textContent = result.highScore;
         }
+        updateBestScoreDisplay(result.highScore);
         sessionStorage.setItem('banana_high_score', result.highScore);
       }
 
-      // Refresh recent scores history and global leaderboard
       await loadUserScores();
       if (window.Leaderboard && typeof window.Leaderboard.fetchAndRenderLeaderboard === 'function') {
         window.Leaderboard.fetchAndRenderLeaderboard();
@@ -579,13 +776,14 @@ async function loadUserScores() {
   try {
     const data = await window.API.jsonFetch('/api/scores/me');
 
-    if (data && typeof data.highScore === 'number' && navHighScore) {
-      navHighScore.textContent = data.highScore;
+    if (data && typeof data.highScore === 'number') {
+      if (navHighScore) navHighScore.textContent = data.highScore;
+      updateBestScoreDisplay(data.highScore);
       sessionStorage.setItem('banana_high_score', data.highScore);
     }
 
     if (!data || !data.recentScores || data.recentScores.length === 0) {
-      container.innerHTML = '<p class="text-muted text-small">No games played yet. Complete a game to see your history!</p>';
+      container.innerHTML = '<p class="sidebar-sub">No games played yet. Complete a game to see your history!</p>';
       return;
     }
 
@@ -614,7 +812,7 @@ async function loadUserScores() {
 }
 
 /**
- * Displays feedback banner above the puzzle image
+ * Displays feedback banner above the puzzle board
  */
 function showFeedback(message, type) {
   const feedback = document.getElementById('game-feedback');
