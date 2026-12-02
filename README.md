@@ -50,3 +50,13 @@ Once the server is running, verify the status at:
 ```
 http://localhost:3000/api/health
 ```
+
+## UI and Pages
+The client uses vanilla HTML, CSS, and JavaScript organized into modular stylesheets (`tokens.css`, `base.css`, `components.css`, `landing.css`, `game.css`, and `pages.css`):
+- **`/` (`index.html`)**: Public landing page with rules, difficulty multipliers, streak bonus details, and a Top-5 leaderboard preview.
+- **`/login.html`**: Sign-in and registration tabs with inline validation and password visibility toggles.
+- **`/game.html`**: Authenticated game arena featuring a crossword-style HUD, timer progress bar, on-screen `0-9` keypad with keyboard shortcuts, live SSE leaderboard, and game-over summary modal.
+- **`/profile.html`**: Player career statistics, best scores per difficulty, and recent match history.
+- **`/admin.html`**: Role-protected admin dashboard for user management, score moderation, and audit log viewing.
+
+Design choices: high-contrast `#121212` ink on `#ffffff` backgrounds, `Libre Franklin` for UI text and `Zilla Slab` for titles and numeric HUD counters, bordered square keypad cells, CSS-only life and rank indicators (no emoji), and `prefers-reduced-motion` support.
