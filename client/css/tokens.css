@@ -1,0 +1,47 @@
+/*
+ * AI-assisted (Antigravity)
+ * Purpose: Design system tokens (colors, typography, spacing, radii, transitions)
+ */
+
+:root {
+  /* Core palette */
+  --ink: #121212;
+  --white: #ffffff;
+  --soft-grey: #f4f4f4;
+  --hairline: #dcdcdc;
+  --text-muted: #595959;
+
+  /* Puzzle & semantic colors */
+  --banana-yellow: #F7DA21;
+  --active-yellow: #FFDA00;
+  --related-blue: #A7D8FF;
+  --accent-blue: #6493E8;
+  --correct-green: #8BC48A;
+  --wrong-coral: #F08A7E;
+  --warm-cream: #FFF6C9;
+
+  /* Rank medal colors */
+  --rank-gold: #F7DA21;
+  --rank-silver: #D4D4D8;
+  --rank-bronze: #E2A76F;
+
+  /* Typography */
+  --font-sans: "Libre Franklin", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-slab: "Zilla Slab", Georgia, serif;
+
+  /* Radii & borders */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --border-thin: 1px solid var(--hairline);
+  --border-cell: 1.5px solid var(--ink);
+
+  /* Spacing & layout */
+  --container-max: 1120px;
+  --touch-min: 44px;
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-med: 220ms ease;
+}
