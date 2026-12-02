@@ -10,6 +10,9 @@ let isGameActive = false;
 let lives = 3;
 let currentScore = 0;
 let correctAnswersCount = 0;
+let currentStreak = 0;
+let currentStreakMultiplier = 1;
+let bestSessionStreak = 0;
 let isRoundProcessing = false;
 
 // Difficulty configuration (time limit in seconds and label)
@@ -101,6 +104,10 @@ function resetToStartScreen() {
   isRoundProcessing = false;
   currentSessionId = null;
   currentPuzzleId = null;
+  currentStreak = 0;
+  currentStreakMultiplier = 1;
+  bestSessionStreak = 0;
+  updateStreakDisplay();
 
   const startScreen = document.getElementById('start-screen');
   const playArea = document.getElementById('play-area');
@@ -142,6 +149,9 @@ async function startGame() {
     lives = sessionData.lives;
     currentScore = sessionData.score;
     correctAnswersCount = 0;
+    currentStreak = sessionData.streak || 0;
+    currentStreakMultiplier = 1;
+    bestSessionStreak = 0;
     isRoundProcessing = false;
     isGameActive = true;
 
@@ -159,6 +169,7 @@ async function startGame() {
 
     updateLivesDisplay();
     updateScoreDisplay();
+    updateStreakDisplay();
     hideFeedback();
 
     await fetchAndDisplayPuzzle();
@@ -191,6 +202,22 @@ function updateScoreDisplay() {
   const scoreDisplay = document.getElementById('live-score-display');
   if (scoreDisplay) {
     scoreDisplay.textContent = currentScore;
+  }
+}
+
+/**
+ * Updates the streak indicator and active bonus multiplier in the game HUD
+ */
+function updateStreakDisplay() {
+  const streakDisplay = document.getElementById('streak-display');
+  if (!streakDisplay) return;
+
+  if (currentStreak >= 2) {
+    streakDisplay.textContent = `🔥 ${currentStreak} (${currentStreakMultiplier}x)`;
+    streakDisplay.classList.add('streak-hot');
+  } else {
+    streakDisplay.textContent = String(currentStreak);
+    streakDisplay.classList.remove('streak-hot');
   }
 }
 
@@ -240,8 +267,12 @@ async function handleRoundTimeout() {
     lives = result.lives;
     currentScore = result.score;
     correctAnswersCount = result.correctAnswers;
+    currentStreak = result.streak ?? 0;
+    currentStreakMultiplier = result.streakMultiplier ?? 1;
+    bestSessionStreak = result.maxStreak ?? bestSessionStreak;
     updateLivesDisplay();
     updateScoreDisplay();
+    updateStreakDisplay();
 
     showFeedback("Time's up! ⏰ (-1 life)", 'wrong');
 
@@ -263,7 +294,10 @@ async function handleRoundTimeout() {
       return;
     }
     lives = Math.max(0, lives - 1);
+    currentStreak = 0;
+    currentStreakMultiplier = 1;
     updateLivesDisplay();
+    updateStreakDisplay();
     if (lives <= 0) {
       endGame();
     } else {
@@ -395,12 +429,19 @@ async function handleAnswerSubmit() {
     lives = result.lives;
     currentScore = result.score;
     correctAnswersCount = result.correctAnswers;
+    currentStreak = result.streak ?? 0;
+    currentStreakMultiplier = result.streakMultiplier ?? 1;
+    bestSessionStreak = result.maxStreak ?? bestSessionStreak;
     updateLivesDisplay();
     updateScoreDisplay();
+    updateStreakDisplay();
 
     if (result.correct) {
       const earnedBonus = result.pointsEarned ? ` +${result.pointsEarned} pts` : '';
-      showFeedback(`Correct!${earnedBonus} 🎉`, 'correct');
+      const streakText = currentStreak >= 2
+        ? ` (🔥 ${currentStreak} streak • ${currentStreakMultiplier}x)`
+        : '';
+      showFeedback(`Correct!${earnedBonus}${streakText} 🎉`, 'correct');
 
       setTimeout(() => {
         hideFeedback();
@@ -459,6 +500,7 @@ async function endGame() {
   const gameOverScreen = document.getElementById('game-over-screen');
   const finalScoreEl = document.getElementById('final-score');
   const finalCorrectEl = document.getElementById('final-correct');
+  const finalMaxStreakEl = document.getElementById('final-max-streak');
   const finalDiffEl = document.getElementById('final-difficulty');
   const highScoreAlert = document.getElementById('high-score-alert');
   const navHighScore = document.getElementById('current-high-score');
@@ -473,6 +515,7 @@ async function endGame() {
   // Pre-fill preliminary client values while waiting for final server confirmation
   if (finalScoreEl) finalScoreEl.textContent = currentScore;
   if (finalCorrectEl) finalCorrectEl.textContent = correctAnswersCount;
+  if (finalMaxStreakEl) finalMaxStreakEl.textContent = bestSessionStreak;
   if (finalDiffEl) {
     const config = DIFFICULTY_CONFIG[currentDifficulty] || DIFFICULTY_CONFIG.easy;
     finalDiffEl.textContent = config.label;
@@ -488,6 +531,9 @@ async function endGame() {
 
       if (finalScoreEl) finalScoreEl.textContent = result.score;
       if (finalCorrectEl) finalCorrectEl.textContent = result.correctAnswers;
+      if (finalMaxStreakEl && typeof result.maxStreak === 'number') {
+        finalMaxStreakEl.textContent = result.maxStreak;
+      }
       if (finalDiffEl && result.difficulty) {
         finalDiffEl.textContent = result.difficulty.charAt(0).toUpperCase() + result.difficulty.slice(1);
       }

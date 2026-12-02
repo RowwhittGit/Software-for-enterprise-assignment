@@ -53,6 +53,8 @@ async function startGameSession(req, res) {
       score: 0,
       correctAnswers: 0,
       puzzlesAttempted: 0,
+      streak: 0,
+      maxStreak: 0,
       currentPuzzleId: null,
       status: 'active',
       expiresAt: new Date(Date.now() + 30 * 60 * 1000),
@@ -64,6 +66,7 @@ async function startGameSession(req, res) {
       sessionId: session._id,
       lives: session.lives,
       score: session.score,
+      streak: session.streak,
       difficulty: session.difficulty,
     });
   } catch (error) {
@@ -185,21 +188,24 @@ async function submitSessionAnswer(req, res) {
     session.puzzlesAttempted += 1;
 
     let isCorrect = false;
+    let pointsEarned = 0;
 
     // Check if client explicitly reported a timeout
     const isClientTimeout = timedOut === true || timedOut === 'true';
 
     if (isClientTimeout || !puzzle) {
-      // Timeout or expired puzzle costs one life
+      // Timeout or expired puzzle costs one life and resets streak
       session.lives = Math.max(0, session.lives - 1);
+      session.streak = 0;
       isCorrect = false;
     } else {
       const elapsedSeconds = (Date.now() - puzzle.issuedAt) / 1000;
 
       // Time limit check: reject if elapsed time exceeds limit plus grace period
       if (elapsedSeconds > puzzle.timeLimit + puzzleStore.GRACE_PERIOD_SECONDS) {
-        // Late answer counts as wrong and costs a life
+        // Late answer counts as wrong, costs a life, and resets streak
         session.lives = Math.max(0, session.lives - 1);
+        session.streak = 0;
         isCorrect = false;
       } else {
         // Check numerical answer against server solution
@@ -207,15 +213,20 @@ async function submitSessionAnswer(req, res) {
         if (!isNaN(numericAnswer) && numericAnswer === puzzle.solution) {
           isCorrect = true;
           session.correctAnswers += 1;
-          const pointsEarned = scoringService.calculatePoints(
+          session.streak = (session.streak || 0) + 1;
+          session.maxStreak = Math.max(session.maxStreak || 0, session.streak);
+
+          pointsEarned = scoringService.calculatePoints(
             session.difficulty,
             puzzle.issuedAt,
-            puzzle.timeLimit
+            puzzle.timeLimit,
+            session.streak
           );
           session.score += pointsEarned;
         } else {
-          // Wrong answer costs one life
+          // Wrong answer costs one life and resets streak
           session.lives = Math.max(0, session.lives - 1);
+          session.streak = 0;
           isCorrect = false;
         }
       }
@@ -235,6 +246,10 @@ async function submitSessionAnswer(req, res) {
       score: session.score,
       lives: session.lives,
       correctAnswers: session.correctAnswers,
+      streak: session.streak || 0,
+      maxStreak: session.maxStreak || 0,
+      streakMultiplier: scoringService.getStreakMultiplier(session.streak || 0),
+      pointsEarned,
       gameOver,
     });
   } catch (error) {
@@ -309,6 +324,7 @@ async function finishGameSession(req, res) {
     return res.status(200).json({
       score: session.score,
       correctAnswers: session.correctAnswers,
+      maxStreak: session.maxStreak || 0,
       difficulty: session.difficulty,
       isNewHighScore,
       highScore: personalBest,

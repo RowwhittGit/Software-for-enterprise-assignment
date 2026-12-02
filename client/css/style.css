@@ -378,6 +378,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   background: #f8fafc;
   padding: 0.85rem 1.25rem;
   border-radius: 10px;
@@ -1380,4 +1382,22 @@ body {
   justify-content: flex-end;
   gap: 0.6rem;
   margin-top: 0.5rem;
+}
+
+/* Streak HUD Indicator */
+.streak-badge {
+  font-weight: 700;
+  color: var(--text-main);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+
+.streak-badge.streak-hot {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #b45309;
+  border: 1px solid #f59e0b;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
 }
