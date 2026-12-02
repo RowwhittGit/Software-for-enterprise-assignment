@@ -1,194 +1,274 @@
 <!--
-  Purpose: Main game page structure and dashboard shell
+  AI-assisted (Antigravity)
+  Purpose: Public landing page introducing Banana Puzzle, rules, scoring, and live Top-5 leaderboard preview
 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Banana Math Quest</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Banana Puzzle: timed visual math puzzles with difficulty multipliers, streak bonuses, and a live global leaderboard.">
+  <title>Banana Puzzle - Visual Math Puzzles</title>
+  <link rel="icon" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-  <!-- Top Navigation Bar -->
-  <header class="navbar">
-    <div class="nav-container">
-      <div class="nav-brand">
-        <span class="brand-icon">ðŸŒ</span>
-        <span class="brand-text">Banana Math Quest</span>
-      </div>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-link">
+        <img src="images/logo.png" width="34" height="34" alt="Banana Puzzle logo" class="brand-logo">
+        <span class="brand-name">Banana Puzzle</span>
+      </a>
 
-      <div class="nav-user">
-        <a href="/admin.html" id="nav-admin-link" class="btn btn-secondary btn-sm hidden" title="Open Admin Dashboard">Admin</a>
-        <a href="/profile.html" id="nav-profile-link" class="btn btn-secondary btn-sm" title="View your career stats and match history">Profile</a>
-        <span class="user-greeting">Welcome, <strong id="current-username">Player</strong></span>
-        <span class="user-high-score">Best: <strong id="current-high-score">0</strong> pts</span>
-        <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">Logout</button>
-      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/game.html" class="nav-link nav-links-desktop">Play</a>
+        <a href="#how-to-play" class="nav-link nav-links-desktop">How to play</a>
+        <a href="#features" class="nav-link nav-links-desktop">Features</a>
+        <a href="#leaderboard" class="nav-link nav-links-desktop">Leaderboard</a>
+        <a href="/login.html" id="landing-auth-btn" class="btn-pill btn-pill-outline btn-pill-sm">Log in</a>
+        <a href="/game.html" class="btn-pill btn-pill-primary btn-pill-sm">Play</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Game Container -->
-  <main class="main-content">
-    <div class="game-dashboard">
-      <!-- Interactive Game Arena -->
-      <section id="game-arena" class="card arena-card">
-        <!-- Start / Lobby Screen -->
-        <div id="start-screen" class="arena-welcome">
-          <h2>Ready to Play?</h2>
-          <p>Solve visual equations from the Banana API and test your speed!</p>
-
-          <div class="difficulty-picker">
-            <label class="picker-label">Choose Difficulty:</label>
-            <div class="difficulty-buttons" role="radiogroup" aria-label="Difficulty">
-              <button type="button" class="btn-diff active" data-difficulty="easy" aria-pressed="true">
-                Easy <span class="diff-meta">(30s)</span>
-              </button>
-              <button type="button" class="btn-diff" data-difficulty="medium" aria-pressed="false">
-                Medium <span class="diff-meta">(20s, 1.5x)</span>
-              </button>
-              <button type="button" class="btn-diff" data-difficulty="hard" aria-pressed="false">
-                Hard <span class="diff-meta">(10s, 2x)</span>
-              </button>
-            </div>
-          </div>
-
-          <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">
-            Start Game
-          </button>
-        </div>
-
-        <!-- Active Game Play Area (hidden until game starts) -->
-        <div id="play-area" class="play-area hidden">
-          <!-- Game HUD (Stats Bar) -->
-          <div class="game-hud">
-            <div class="hud-item hud-lives" title="Lives Remaining">
-              <span class="hud-label">Lives:</span>
-              <span id="lives-display" class="hud-value lives-hearts">â¤ï¸â¤ï¸â¤ï¸</span>
-            </div>
-
-            <div class="hud-item hud-score">
-              <span class="hud-label">Score:</span>
-              <span id="live-score-display" class="hud-value score-number">0</span>
-            </div>
-
-            <div class="hud-item hud-streak" title="Consecutive correct answers">
-              <span class="hud-label">Streak:</span>
-              <span id="streak-display" class="hud-value streak-badge">0</span>
-            </div>
-
-            <div class="hud-item hud-difficulty">
-              <span class="hud-label">Mode:</span>
-              <span id="active-difficulty-badge" class="badge badge-info">Easy</span>
-            </div>
-
-            <div class="hud-item hud-timer">
-              <span class="hud-label">Time:</span>
-              <span id="timer-display" class="hud-value timer-number">30s</span>
-            </div>
-          </div>
-
-          <!-- Feedback Banner -->
-          <div id="game-feedback" class="game-feedback hidden" role="status" aria-live="polite"></div>
-
-          <!-- Puzzle Display Container -->
-          <div id="puzzle-box" class="puzzle-box">
-            <div id="puzzle-loading" class="puzzle-spinner">
-              <div class="spinner"></div>
-              <span>Fetching fresh puzzle...</span>
-            </div>
-            <img id="puzzle-image" class="puzzle-image hidden" alt="Banana Math Puzzle" />
-          </div>
-
-          <!-- Answer Submission Controls -->
-          <form id="answer-form" class="answer-form">
-            <label for="answer-input" class="sr-only">Enter solution (0-9)</label>
-            <input
-              type="number"
-              id="answer-input"
-              class="answer-input"
-              placeholder="?"
-              min="0"
-              max="9"
-              required
-              autocomplete="off"
-              disabled
-            />
-            <button type="submit" id="btn-submit-answer" class="btn btn-primary" disabled>
-              Submit Answer
-            </button>
-          </form>
-        </div>
-
-        <!-- Game Over Screen (hidden by default) -->
-        <div id="game-over-screen" class="game-over-card hidden">
-          <div class="game-over-icon">ðŸ’¥</div>
-          <h2>Game Over!</h2>
-          <p class="game-over-subtitle">Great run! Here are your game stats:</p>
-
-          <div class="game-over-stats">
-            <div class="stat-box">
-              <span class="stat-title">Final Score</span>
-              <span id="final-score" class="stat-value">0</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-title">Puzzles Solved</span>
-              <span id="final-correct" class="stat-value">0</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-title">Best Streak</span>
-              <span id="final-max-streak" class="stat-value">0</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-title">Difficulty</span>
-              <span id="final-difficulty" class="stat-value">Easy</span>
-            </div>
-          </div>
-
-          <div id="high-score-alert" class="alert alert-success hidden">
-            ðŸŽ‰ New Personal Best!
-          </div>
-
-          <button id="btn-play-again" class="btn btn-primary btn-lg" type="button">
-            Play Again
-          </button>
-        </div>
-      </section>
-
-      <!-- Sidebar -->
-      <aside id="scoreboard-sidebar" class="card sidebar-card">
-        <div class="sidebar-section">
-          <div class="leaderboard-header">
-            <h3>Top Players</h3>
-            <span id="leaderboard-live-badge" class="live-indicator live-indicator-connecting" title="Real-time leaderboard connection">
-              <span class="live-indicator-dot"></span>
-              <span class="live-indicator-text">Connecting</span>
-            </span>
-          </div>
-          <p class="text-muted text-small">Global leaderboard updates in real time.</p>
-          <div id="leaderboard-container">
-            <p class="text-muted text-small">Leaderboard will appear here.</p>
+  <main>
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">Timed Visual Math</span>
+          <h1 class="hero-title">Crack the missing digit before the clock runs out.</h1>
+          <p class="hero-description">
+            Study each visual equation, pick the single missing digit from 0 to 9, and chain consecutive solves for up to a 2.0x streak bonus.
+          </p>
+          <div class="hero-actions">
+            <a href="/game.html" class="btn-pill btn-pill-primary">Play now</a>
+            <a href="#how-to-play" class="btn-pill btn-pill-outline">How to play</a>
           </div>
         </div>
 
-        <hr class="sidebar-divider" />
+        <!-- Decorative 5x5 Mini Crossword Grid -->
+        <div class="hero-board-wrap" aria-hidden="true">
+          <div class="mini-crossword">
+            <div class="cw-cell">7</div>
+            <div class="cw-cell cw-cell-block"></div>
+            <div class="cw-cell">3</div>
+            <div class="cw-cell"></div>
+            <div class="cw-cell cw-cell-block"></div>
 
-        <div class="sidebar-section">
-          <h3>Your Recent Games</h3>
-          <p class="text-muted text-small">Personal match history &amp; bests.</p>
-          <div id="recent-scores-container">
-            <p class="text-muted text-small">No games played yet.</p>
+            <div class="cw-cell cw-cell-related">4</div>
+            <div class="cw-cell cw-cell-related"></div>
+            <div class="cw-cell cw-cell-active">?</div>
+            <div class="cw-cell cw-cell-related">9</div>
+            <div class="cw-cell cw-cell-related">2</div>
+
+            <div class="cw-cell"></div>
+            <div class="cw-cell cw-cell-block"></div>
+            <div class="cw-cell">8</div>
+            <div class="cw-cell cw-cell-block"></div>
+            <div class="cw-cell">5</div>
+
+            <div class="cw-cell cw-cell-block"></div>
+            <div class="cw-cell">1</div>
+            <div class="cw-cell"></div>
+            <div class="cw-cell">6</div>
+            <div class="cw-cell"></div>
+
+            <div class="cw-cell">0</div>
+            <div class="cw-cell"></div>
+            <div class="cw-cell cw-cell-block"></div>
+            <div class="cw-cell"></div>
+            <div class="cw-cell cw-cell-block"></div>
           </div>
         </div>
-      </aside>
-    </div>
+      </div>
+    </section>
+
+    <!-- How to Play -->
+    <section id="how-to-play" class="landing-section">
+      <div class="container">
+        <h2 class="section-heading">How to play</h2>
+        <p class="section-lead">Every run gives you 3 lives. Solve as many puzzles as you can before running out.</p>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-top">
+              <span class="step-number">1</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+              </svg>
+            </div>
+            <h3>Pick a difficulty</h3>
+            <p>Choose Easy (30s), Medium (20s), or Hard (10s). Shorter timers award higher score multipliers.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <span class="step-number">2</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <h3>Study the puzzle</h3>
+            <p>Each puzzle image hides a single digit (0-9). Work out the equation from the visual clues.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <span class="step-number">3</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="13" r="8"/>
+                <polyline points="12 9 12 13 15 15"/>
+                <line x1="9" y1="2" x2="15" y2="2"/>
+              </svg>
+            </div>
+            <h3>Beat the timer</h3>
+            <p>Submit your answer before the countdown hits zero. Faster answers earn more remaining-second points.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <span class="step-number">4</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+              </svg>
+            </div>
+            <h3>Protect lives &amp; streak</h3>
+            <p>Wrong answers and timeouts cost 1 of your 3 lives and reset your active streak back to 0.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Difficulty & Scoring -->
+    <section class="landing-section difficulty-section">
+      <div class="container">
+        <h2 class="section-heading">Difficulty &amp; scoring</h2>
+        <p class="section-lead">
+          Each correct answer awards <strong>(10 + remaining seconds) &times; difficulty multiplier &times; streak multiplier</strong>, rounded to the nearest integer.
+        </p>
+
+        <div class="difficulty-grid">
+          <div class="diff-tile diff-tile-easy">
+            <div class="diff-tile-header">
+              <h3>Easy</h3>
+              <span class="diff-pill">30s &bull; 1x</span>
+            </div>
+            <p>Relaxed 30-second rounds to learn the visual patterns and build steady streaks.</p>
+          </div>
+
+          <div class="diff-tile diff-tile-medium">
+            <div class="diff-tile-header">
+              <h3>Medium</h3>
+              <span class="diff-pill">20s &bull; 1.5x</span>
+            </div>
+            <p>20 seconds per puzzle with a 1.5x multiplier on every solved equation.</p>
+          </div>
+
+          <div class="diff-tile diff-tile-hard">
+            <div class="diff-tile-header">
+              <h3>Hard</h3>
+              <span class="diff-pill">10s &bull; 2x</span>
+            </div>
+            <p>Fast 10-second rounds for top leaderboard runs with a 2x difficulty multiplier.</p>
+          </div>
+        </div>
+
+        <div class="streak-callout">
+          <div>
+            <strong>Streak Bonus Multiplier</strong>
+            <p class="text-small">Consecutive correct answers increase your multiplier: 1st = 1.0x, 2nd = 1.25x, 3rd = 1.5x, 4th = 1.75x, 5th+ = 2.0x (cap).</p>
+          </div>
+          <a href="/game.html" class="btn-pill btn-pill-primary btn-pill-sm">Start a run</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="landing-section">
+      <div class="container">
+        <h2 class="section-heading">Built for fair, fast competition</h2>
+        <p class="section-lead">Every session is tracked and verified on the server from start to finish.</p>
+
+        <div class="features-grid">
+          <div class="feature-tile tile-cream">
+            <h3>3-life runs</h3>
+            <p>Every session starts with 3 lives; wrong answers and timeouts deduct one until game over.</p>
+          </div>
+
+          <div class="feature-tile tile-blue">
+            <h3>Countdown timer</h3>
+            <p>Per-puzzle countdown matched with server-side time checks plus a 2-second latency grace period.</p>
+          </div>
+
+          <div class="feature-tile tile-yellow">
+            <h3>Streak multiplier</h3>
+            <p>Chain 2 to 5+ solves in a row to scale your round points up to 2.0x.</p>
+          </div>
+
+          <div class="feature-tile tile-green">
+            <h3>Personal best &amp; profile</h3>
+            <p>Track your all-time high score, accuracy, difficulty records, and last 10 matches.</p>
+          </div>
+
+          <div class="feature-tile tile-coral">
+            <h3>Live SSE leaderboard</h3>
+            <p>Top-10 unique player rankings stream updates in real time when games finish.</p>
+          </div>
+
+          <div class="feature-tile tile-grey">
+            <h3>Server-checked answers</h3>
+            <p>Puzzle solutions stay on the server; accounts use bcrypt hashing and rotating refresh tokens.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top-5 Leaderboard Preview -->
+    <section id="leaderboard" class="landing-section">
+      <div class="container">
+        <h2 class="section-heading">Top 5 players</h2>
+        <p class="section-lead">Each player's highest verified score across all difficulties.</p>
+
+        <div class="preview-card">
+          <div class="preview-card-header">
+            <strong>Global Leaderboard Preview</strong>
+            <a href="/game.html" class="btn-pill btn-pill-outline btn-pill-sm">Play to compete</a>
+          </div>
+          <div id="landing-leaderboard-body" aria-live="polite">
+            <p class="preview-state">Loading top players...</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Core Scripts -->
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/timer.js"></script>
-  <script src="js/game.js"></script>
-  <script src="js/leaderboard.js"></script>
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Banana Puzzle</strong> &bull; Built for a university project
+      </div>
+      <div class="footer-links">
+        <a href="/game.html">Play</a>
+        <a href="/login.html">Log in</a>
+        <a href="/profile.html">Profile</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/landing.js"></script>
 </body>
 </html>
