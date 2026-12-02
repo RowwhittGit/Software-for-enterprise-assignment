@@ -105,6 +105,20 @@ function initAuthPage() {
     }
   });
 
+  // Show/hide password toggle buttons
+  document.querySelectorAll('.btn-password-toggle').forEach((toggleBtn) => {
+    toggleBtn.addEventListener('click', () => {
+      const targetId = toggleBtn.getAttribute('data-toggle-for');
+      const targetInput = targetId ? document.getElementById(targetId) : null;
+      if (!targetInput) return;
+
+      const isHidden = targetInput.type === 'password';
+      targetInput.type = isHidden ? 'text' : 'password';
+      toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+
   // Tab switching logic
   tabLogin.addEventListener('click', () => {
     tabLogin.classList.add('active');
