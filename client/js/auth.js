@@ -101,7 +101,7 @@ function initAuthPage() {
   // If user already has an active session cookie, redirect directly to game page
   window.API.attemptTokenRefresh().then((hasActiveSession) => {
     if (hasActiveSession) {
-      window.location.href = '/index.html';
+      window.location.href = '/game.html';
     }
   });
 
@@ -172,7 +172,7 @@ function initAuthPage() {
 
       // Redirect to main game page
       setTimeout(() => {
-        window.location.href = '/index.html';
+        window.location.href = '/game.html';
       }, 400);
     } catch (err) {
       showAlert(err.message, 'error');
@@ -243,7 +243,7 @@ function initAuthPage() {
         sessionStorage.setItem('banana_high_score', loginData.user.highScore);
 
         setTimeout(() => {
-          window.location.href = '/index.html';
+          window.location.href = '/game.html';
         }, 400);
       } else {
         tabLogin.click();

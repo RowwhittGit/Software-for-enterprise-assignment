@@ -41,7 +41,7 @@ async function initAdminPage() {
     const user = meData && meData.user;
 
     if (!user || user.role !== 'admin') {
-      window.location.href = '/index.html';
+      window.location.href = '/game.html';
       return;
     }
 
