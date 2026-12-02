@@ -633,7 +633,7 @@ function capitalize(str) {
 }
 
 function formatShortDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '--';
   return new Date(iso).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
@@ -642,7 +642,7 @@ function formatShortDate(iso) {
 }
 
 function formatDateTime(iso) {
-  if (!iso) return '—';
+  if (!iso) return '--';
   return new Date(iso).toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',

@@ -104,13 +104,13 @@ async function loadProfileStats() {
     // Difficulty records
     const bestByDiff = data.bestScoreByDifficulty || {};
     if (diffBestEasy) {
-      diffBestEasy.textContent = bestByDiff.easy !== null ? `${bestByDiff.easy} pts` : '—';
+      diffBestEasy.textContent = bestByDiff.easy !== null ? `${bestByDiff.easy} pts` : '--';
     }
     if (diffBestMedium) {
-      diffBestMedium.textContent = bestByDiff.medium !== null ? `${bestByDiff.medium} pts` : '—';
+      diffBestMedium.textContent = bestByDiff.medium !== null ? `${bestByDiff.medium} pts` : '--';
     }
     if (diffBestHard) {
-      diffBestHard.textContent = bestByDiff.hard !== null ? `${bestByDiff.hard} pts` : '—';
+      diffBestHard.textContent = bestByDiff.hard !== null ? `${bestByDiff.hard} pts` : '--';
     }
 
     // Match history list

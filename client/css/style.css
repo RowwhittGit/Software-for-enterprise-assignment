@@ -1401,3 +1401,44 @@ body {
   border: 1px solid #f59e0b;
   box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
 }
+
+/* Life circles & Rank circles (emoji replacement) */
+.life-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.life-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #121212;
+}
+
+.life-dot-full {
+  background-color: #F08A7E;
+}
+
+.life-dot-empty {
+  background-color: transparent;
+}
+
+.rank-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1.5px solid #121212;
+  background-color: #f4f4f4;
+  color: #121212;
+}
+
+.rank-circle.rank-1 { background-color: #F7DA21; }
+.rank-circle.rank-2 { background-color: #D4D4D8; }
+.rank-circle.rank-3 { background-color: #E2A76F; }

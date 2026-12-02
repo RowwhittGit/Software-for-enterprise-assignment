@@ -184,15 +184,21 @@ async function startGame() {
 }
 
 /**
- * Updates the lives indicator with heart icons (3 lives total)
+ * Updates the lives indicator with filled/empty circles (3 lives total)
  */
 function updateLivesDisplay() {
   const livesDisplay = document.getElementById('lives-display');
   if (!livesDisplay) return;
 
-  const fullHearts = '❤️'.repeat(Math.max(0, lives));
-  const emptyHearts = '🤍'.repeat(Math.max(0, 3 - lives));
-  livesDisplay.textContent = fullHearts + emptyHearts;
+  const clampedLives = Math.max(0, Math.min(3, lives));
+  livesDisplay.textContent = '';
+  livesDisplay.setAttribute('aria-label', `${clampedLives} lives remaining`);
+
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement('span');
+    dot.className = i < clampedLives ? 'life-dot life-dot-full' : 'life-dot life-dot-empty';
+    livesDisplay.appendChild(dot);
+  }
 }
 
 /**
@@ -213,7 +219,7 @@ function updateStreakDisplay() {
   if (!streakDisplay) return;
 
   if (currentStreak >= 2) {
-    streakDisplay.textContent = `🔥 ${currentStreak} (${currentStreakMultiplier}x)`;
+    streakDisplay.textContent = `${currentStreak} (${currentStreakMultiplier}x)`;
     streakDisplay.classList.add('streak-hot');
   } else {
     streakDisplay.textContent = String(currentStreak);
@@ -274,7 +280,7 @@ async function handleRoundTimeout() {
     updateScoreDisplay();
     updateStreakDisplay();
 
-    showFeedback("Time's up! ⏰ (-1 life)", 'wrong');
+    showFeedback("Time's up! (-1 life)", 'wrong');
 
     if (result.gameOver || lives <= 0) {
       setTimeout(() => {
@@ -439,16 +445,16 @@ async function handleAnswerSubmit() {
     if (result.correct) {
       const earnedBonus = result.pointsEarned ? ` +${result.pointsEarned} pts` : '';
       const streakText = currentStreak >= 2
-        ? ` (🔥 ${currentStreak} streak • ${currentStreakMultiplier}x)`
+        ? ` (${currentStreak} streak - ${currentStreakMultiplier}x)`
         : '';
-      showFeedback(`Correct!${earnedBonus}${streakText} 🎉`, 'correct');
+      showFeedback(`Correct!${earnedBonus}${streakText}`, 'correct');
 
       setTimeout(() => {
         hideFeedback();
         if (isGameActive) fetchAndDisplayPuzzle();
       }, 800);
     } else {
-      const reason = result.timedOut ? "Time's up! ⏰ (-1 life)" : 'Wrong answer! ❌ (-1 life)';
+      const reason = result.timedOut ? "Time's up! (-1 life)" : 'Wrong answer! (-1 life)';
       showFeedback(reason, 'wrong');
 
       if (result.gameOver || lives <= 0) {
@@ -540,7 +546,7 @@ async function endGame() {
 
       if (result.isNewHighScore) {
         if (highScoreAlert) {
-          highScoreAlert.textContent = `🎉 New Personal Best: ${result.highScore} pts!`;
+          highScoreAlert.textContent = `New Personal Best: ${result.highScore} pts!`;
           highScoreAlert.classList.remove('hidden');
         }
         if (navHighScore) {

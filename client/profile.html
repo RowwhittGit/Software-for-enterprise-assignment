@@ -14,8 +14,8 @@
   <header class="navbar">
     <div class="nav-container">
       <a href="/index.html" class="nav-brand" style="text-decoration: none; color: inherit;">
-        <span class="brand-icon">🍌</span>
-        <span class="brand-text">Banana Math Quest</span>
+        <img src="images/logo.png" width="32" height="32" alt="Banana Puzzle logo" class="brand-logo">
+        <span class="brand-text">Banana Puzzle</span>
       </a>
 
       <div class="nav-user">
@@ -34,7 +34,12 @@
       <!-- Profile Header Card -->
       <section class="card profile-header-card">
         <div class="profile-header-main">
-          <div class="profile-avatar">👤</div>
+          <div class="profile-avatar" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
           <div class="profile-info">
             <h1 id="profile-username" class="profile-name">Loading...</h1>
             <p id="profile-member-since" class="text-muted text-small">Member since ...</p>
@@ -51,7 +56,9 @@
         <h2 class="section-title">Career Statistics</h2>
         <div class="stats-cards-grid">
           <div class="stat-metric-card">
-            <span class="metric-icon">🎮</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Total Games</span>
               <span id="stat-total-games" class="metric-value">0</span>
@@ -59,7 +66,9 @@
           </div>
 
           <div class="stat-metric-card">
-            <span class="metric-icon">🎯</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Accuracy</span>
               <span id="stat-accuracy" class="metric-value">0%</span>
@@ -67,7 +76,9 @@
           </div>
 
           <div class="stat-metric-card">
-            <span class="metric-icon">⭐</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Average Score</span>
               <span id="stat-avg-score" class="metric-value">0 pts</span>
@@ -85,7 +96,7 @@
               <span class="badge badge-diff-easy">Easy</span>
               <span class="diff-time-hint">30s per puzzle</span>
             </div>
-            <div id="diff-best-easy" class="diff-record-score">—</div>
+            <div id="diff-best-easy" class="diff-record-score">--</div>
           </div>
 
           <div class="diff-record-card diff-card-medium">
@@ -93,7 +104,7 @@
               <span class="badge badge-diff-medium">Medium</span>
               <span class="diff-time-hint">20s per puzzle</span>
             </div>
-            <div id="diff-best-medium" class="diff-record-score">—</div>
+            <div id="diff-best-medium" class="diff-record-score">--</div>
           </div>
 
           <div class="diff-record-card diff-card-hard">
@@ -101,7 +112,7 @@
               <span class="badge badge-diff-hard">Hard</span>
               <span class="diff-time-hint">10s per puzzle</span>
             </div>
-            <div id="diff-best-hard" class="diff-record-score">—</div>
+            <div id="diff-best-hard" class="diff-record-score">--</div>
           </div>
         </div>
       </section>

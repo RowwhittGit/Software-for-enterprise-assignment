@@ -29,6 +29,20 @@ function updateLiveBadge(state) {
 }
 
 /**
+ * Escapes HTML special characters to prevent XSS when rendering usernames.
+ * @param {string} str
+ * @returns {string}
+ */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
  * Renders leaderboard entries into the container element, highlighting rows that changed
  * @param {Array} list - Array of leaderboard entries
  * @param {boolean} [highlightChanges=false] - Whether to apply visual pulse on updated rows
@@ -65,22 +79,22 @@ function renderLeaderboardData(list, highlightChanges = false) {
         }
       }
 
-      // Medal icons for podium ranks (1st, 2nd, 3rd)
-      let rankDisplay = `#${entry.rank}`;
-      if (entry.rank === 1) rankDisplay = '🥇 1';
-      else if (entry.rank === 2) rankDisplay = '🥈 2';
-      else if (entry.rank === 3) rankDisplay = '🥉 3';
+      const safeUsername = escapeHtml(entry.username || 'Anonymous');
+      const rankCircleClass = entry.rank <= 3
+        ? `rank-circle rank-${entry.rank}`
+        : `rank-badge rank-${entry.rank}`;
+      const rankText = entry.rank <= 3 ? String(entry.rank) : `#${entry.rank}`;
 
       const diffCapitalized = entry.difficulty
         ? entry.difficulty.charAt(0).toUpperCase() + entry.difficulty.slice(1)
         : 'Easy';
 
       return `
-        <div class="${itemClasses}" data-id="${entry.id}">
+        <div class="${itemClasses}" data-id="${escapeHtml(entry.id || '')}">
           <div class="leaderboard-left">
-            <span class="rank-badge rank-${entry.rank}">${rankDisplay}</span>
-            <span class="leaderboard-name" title="${entry.username}">
-              ${entry.username}${isCurrentUser ? ' <small class="text-you">(You)</small>' : ''}
+            <span class="${rankCircleClass}">${rankText}</span>
+            <span class="leaderboard-name" title="${safeUsername}">
+              ${safeUsername}${isCurrentUser ? ' <small class="text-you">(You)</small>' : ''}
             </span>
           </div>
           <div class="leaderboard-right">
