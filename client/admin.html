@@ -1,46 +1,55 @@
 <!--
-  Purpose: Admin dashboard page for managing users, roles, account statuses, and moderating scores
+  AI-assisted (Antigravity)
+  Purpose: Admin dashboard page for managing users, roles, account statuses, scores, and audit logs
 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - Banana Math Quest</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Banana Puzzle Admin Dashboard: manage user roles, account statuses, scores, and audit logs.">
+  <title>Admin Dashboard - Banana Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="images/bananaLogo5.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
-  <!-- Top Navigation Bar -->
-  <header class="navbar">
-    <div class="nav-container">
-      <a href="/index.html" class="nav-brand" style="text-decoration: none; color: inherit;">
-        <span class="brand-icon">🍌</span>
-        <span class="brand-text">Banana Math Quest</span>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-link">
+        <img src="images/bananaLogo.png" width="32" height="32" alt="Banana Puzzle logo" class="brand-logo">
+        <span class="brand-name">Banana Puzzle</span>
       </a>
 
-      <div class="nav-user">
-        <a href="/index.html" class="btn btn-secondary btn-sm">Play Game</a>
-        <a href="/profile.html" class="btn btn-secondary btn-sm">Profile</a>
-        <span class="user-greeting">Admin: <strong id="nav-username">...</strong></span>
-        <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">Logout</button>
-      </div>
+      <nav class="site-nav" aria-label="Admin navigation">
+        <a href="/game.html" class="nav-link">Play Game</a>
+        <a href="/profile.html" class="nav-link">Profile</a>
+        <span class="nav-link" style="cursor: default;">Admin: <strong id="nav-username" style="margin-left: 0.25rem;">...</strong></span>
+        <button id="btn-logout" class="btn-pill btn-pill-outline btn-pill-sm" type="button">Logout</button>
+      </nav>
     </div>
   </header>
 
-  <main class="main-content">
+  <main class="container page-main">
     <!-- Loading / Access Guard -->
-    <div id="admin-loading" class="card text-center p-4">
+    <div id="admin-loading" class="puzzle-card text-center p-4">
       <p class="text-muted">Verifying administrator access...</p>
     </div>
 
-    <!-- Main Dashboard (hidden until admin role is verified) -->
+    <!-- Main Dashboard -->
     <div id="admin-dashboard" class="admin-container hidden">
-      <div class="admin-header-row">
+      <div class="page-header-row">
         <div>
-          <h1 class="admin-title">Admin Dashboard</h1>
+          <h1 class="page-title">Admin Dashboard</h1>
           <p class="text-muted text-small">Manage player accounts, roles, active sessions, and leaderboard scores.</p>
         </div>
-        <button id="btn-refresh-all" class="btn btn-secondary btn-sm" type="button">Refresh Data</button>
+        <button id="btn-refresh-all" class="btn-pill btn-pill-outline btn-pill-sm" type="button">Refresh Data</button>
       </div>
 
       <!-- Feedback Banner -->
@@ -48,9 +57,11 @@
 
       <!-- Platform Overview Stats -->
       <section class="profile-section" aria-label="Platform Statistics">
-        <div class="stats-cards-grid admin-stats-grid">
+        <div class="stats-cards-grid">
           <div class="stat-metric-card">
-            <span class="metric-icon">👥</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Total Users</span>
               <span id="stat-total-users" class="metric-value">0</span>
@@ -59,7 +70,9 @@
           </div>
 
           <div class="stat-metric-card">
-            <span class="metric-icon">🎮</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Games Completed</span>
               <span id="stat-total-games" class="metric-value">0</span>
@@ -67,7 +80,9 @@
           </div>
 
           <div class="stat-metric-card">
-            <span class="metric-icon">⚡</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Active Sessions</span>
               <span id="stat-active-sessions" class="metric-value">0</span>
@@ -75,18 +90,20 @@
           </div>
 
           <div class="stat-metric-card">
-            <span class="metric-icon">🏆</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            </span>
             <div class="metric-details">
               <span class="metric-title">Top Score</span>
               <span id="stat-top-score" class="metric-value">0</span>
-              <span id="stat-top-player" class="text-muted text-small">—</span>
+              <span id="stat-top-player" class="text-muted text-small">--</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Users Management Section -->
-      <section class="card admin-section-card" aria-label="User Management">
+      <!-- Users Management -->
+      <section class="admin-section-card" aria-label="User Management">
         <div class="admin-section-header">
           <h2 class="section-title">Users</h2>
           <form id="user-search-form" class="admin-search-form">
@@ -134,8 +151,8 @@
         </div>
       </section>
 
-      <!-- Recent Scores Moderation Section -->
-      <section class="card admin-section-card" aria-label="Score Moderation">
+      <!-- Recent Scores Moderation -->
+      <section class="admin-section-card" aria-label="Score Moderation">
         <div class="admin-section-header">
           <h2 class="section-title">Recent Scores</h2>
           <span class="text-muted text-small">Deleting a score recalculates that player's high score and updates the live leaderboard.</span>
@@ -170,8 +187,8 @@
         </div>
       </section>
 
-      <!-- Audit Log Section -->
-      <section class="card admin-section-card" aria-label="Audit Log">
+      <!-- Audit Log -->
+      <section class="admin-section-card" aria-label="Audit Log">
         <div class="admin-section-header">
           <h2 class="section-title">Audit Log</h2>
           <span class="text-muted text-small">Chronological record of administrative actions.</span>
@@ -207,6 +224,17 @@
     </div>
   </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Banana Puzzle</strong> &bull; Built for a university project</div>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/game.html">Play</a>
+        <a href="/profile.html">Profile</a>
+      </div>
+    </div>
+  </footer>
+
   <!-- In-Page Confirmation Modal -->
   <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
     <div class="modal-card">
@@ -219,7 +247,6 @@
     </div>
   </div>
 
-  <!-- Scripts -->
   <script src="js/api.js"></script>
   <script src="js/admin.js"></script>
 </body>

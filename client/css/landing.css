@@ -1,0 +1,399 @@
+/*
+ * AI-assisted (Antigravity)
+ * Purpose: Public landing page layout, decorative crossword grid, and colored feature tiles
+ */
+
+.landing-section {
+  padding: 3rem 0;
+}
+
+.section-heading {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+.section-lead {
+  color: var(--text-muted);
+  max-width: 62ch;
+  margin-bottom: 2rem;
+}
+
+/* Hero Section */
+.hero-section {
+  background-color: var(--warm-cream);
+  border-bottom: 1px solid var(--hairline);
+  padding: 3.25rem 0;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background-color: var(--banana-yellow);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.hero-title {
+  font-size: clamp(2.1rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+
+.hero-description {
+  font-size: 1.08rem;
+  color: var(--ink);
+  max-width: 52ch;
+  margin-bottom: 1.75rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* Decorative 5x5 Mini Crossword Grid */
+.hero-board-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.mini-crossword {
+  display: grid;
+  grid-template-columns: repeat(5, 52px);
+  grid-template-rows: repeat(5, 52px);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--white);
+  box-shadow: 0 10px 24px rgba(18, 18, 18, 0.08);
+}
+
+.cw-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--font-slab);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--white);
+  user-select: none;
+}
+
+.cw-cell:nth-child(5n) {
+  border-right: none;
+}
+
+.cw-cell:nth-child(n + 21) {
+  border-bottom: none;
+}
+
+.cw-cell-block {
+  background-color: var(--ink);
+}
+
+.cw-cell-related {
+  background-color: var(--related-blue);
+}
+
+.cw-cell-active {
+  background-color: var(--active-yellow);
+}
+
+/* How to Play Steps */
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.step-card {
+  background-color: var(--soft-grey);
+  border: var(--border-thin);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--ink);
+  background-color: var(--banana-yellow);
+  font-family: var(--font-slab);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.step-card h3 {
+  font-size: 1.2rem;
+}
+
+.step-card p {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+/* Difficulty & Scoring Section */
+.difficulty-section {
+  background-color: var(--soft-grey);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.diff-tile {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.diff-tile-easy {
+  background-color: var(--correct-green);
+}
+
+.diff-tile-medium {
+  background-color: var(--banana-yellow);
+}
+
+.diff-tile-hard {
+  background-color: var(--wrong-coral);
+}
+
+.diff-tile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.diff-tile h3 {
+  font-size: 1.35rem;
+}
+
+.diff-pill {
+  background-color: var(--white);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.streak-callout {
+  background-color: var(--warm-cream);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.streak-callout strong {
+  font-family: var(--font-slab);
+  font-size: 1.1rem;
+}
+
+/* Colored Features Grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.feature-tile {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.feature-tile h3 {
+  font-size: 1.15rem;
+}
+
+.feature-tile p {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.tile-cream {
+  background-color: var(--warm-cream);
+}
+
+.tile-blue {
+  background-color: var(--related-blue);
+}
+
+.tile-green {
+  background-color: var(--correct-green);
+}
+
+.tile-yellow {
+  background-color: var(--banana-yellow);
+}
+
+.tile-coral {
+  background-color: var(--wrong-coral);
+}
+
+.tile-grey {
+  background-color: var(--soft-grey);
+}
+
+/* Top-5 Leaderboard Preview */
+.preview-card {
+  background-color: var(--white);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.preview-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.35rem;
+  background-color: var(--soft-grey);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.preview-list {
+  list-style: none;
+}
+
+.preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.35rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.preview-row:last-child {
+  border-bottom: none;
+}
+
+.preview-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.preview-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.preview-score {
+  font-family: var(--font-slab);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.preview-diff {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--soft-grey);
+  border: 1px solid var(--hairline);
+}
+
+.preview-state {
+  padding: 1.75rem 1.35rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Responsive Breakpoints (360px mobile-first -> 768px -> 1280px) */
+@media (min-width: 640px) {
+  .steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-grid {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+
+  .difficulty-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .mini-crossword {
+    grid-template-columns: repeat(5, 58px);
+    grid-template-rows: repeat(5, 58px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .steps-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

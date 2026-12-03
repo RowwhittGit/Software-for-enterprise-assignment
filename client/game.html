@@ -1,0 +1,237 @@
+<!--
+  AI-assisted (Antigravity)
+  Purpose: Authenticated game page with crossword-style HUD, timer bar, puzzle board, on-screen keypad, and game-over modal
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Play Banana Puzzle: solve visual equations with the on-screen keypad before the timer runs out.">
+  <title>Play - Banana Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="images/bananaLogo5.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-link">
+        <img src="images/bananaLogo.png" width="32" height="32" alt="Banana Puzzle logo" class="brand-logo">
+        <span class="brand-name">Banana Puzzle</span>
+      </a>
+
+      <div class="game-header-user">
+        <span class="header-stat-pill">Player: <strong id="current-username">Player</strong></span>
+        <span class="header-stat-pill">Best: <strong id="current-high-score">0</strong> pts</span>
+        <a href="/profile.html" id="nav-profile-link" class="nav-link">Profile</a>
+        <a href="/admin.html" id="nav-admin-link" class="nav-link hidden">Admin</a>
+        <button id="btn-logout" class="btn-pill btn-pill-outline btn-pill-sm" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Container -->
+  <main class="container game-main">
+    <div class="game-layout">
+      <!-- Interactive Game Arena -->
+      <section id="game-arena" class="arena-panel" aria-label="Game Arena">
+        <!-- Start / Lobby Screen -->
+        <div id="start-screen" class="arena-welcome">
+          <h1>Ready to solve?</h1>
+          <p>Choose your round timer and difficulty multiplier, then hit Start Game.</p>
+
+          <div class="difficulty-picker">
+            <span class="picker-label">Choose Difficulty</span>
+            <div class="difficulty-cells" role="radiogroup" aria-label="Difficulty">
+              <button type="button" class="btn-diff active" data-difficulty="easy" aria-pressed="true">
+                Easy
+                <span class="diff-meta">30s &bull; 1x</span>
+              </button>
+              <button type="button" class="btn-diff" data-difficulty="medium" aria-pressed="false">
+                Medium
+                <span class="diff-meta">20s &bull; 1.5x</span>
+              </button>
+              <button type="button" class="btn-diff" data-difficulty="hard" aria-pressed="false">
+                Hard
+                <span class="diff-meta">10s &bull; 2x</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-start-game" class="btn-pill btn-pill-primary" type="button">
+            Start Game
+          </button>
+        </div>
+
+        <!-- Active Game Play Area -->
+        <div id="play-area" class="play-area hidden">
+          <!-- HUD Strip -->
+          <div class="hud-strip">
+            <div class="hud-cell">
+              <span class="hud-label">Score</span>
+              <span id="live-score-display" class="hud-value" aria-live="polite">0</span>
+            </div>
+
+            <div class="hud-cell">
+              <span class="hud-label">Best</span>
+              <span id="hud-best-score" class="hud-value">0</span>
+            </div>
+
+            <div class="hud-cell" title="Consecutive correct answers">
+              <span class="hud-label">Streak</span>
+              <span id="streak-display" class="hud-value streak-badge">0</span>
+            </div>
+
+            <div class="hud-cell" title="Lives remaining">
+              <span class="hud-label">Lives</span>
+              <span id="lives-display" class="hud-value life-dots" aria-label="3 lives remaining">
+                <span class="life-dot life-dot-full"></span>
+                <span class="life-dot life-dot-full"></span>
+                <span class="life-dot life-dot-full"></span>
+              </span>
+            </div>
+
+            <div class="hud-cell">
+              <span class="hud-label">Mode</span>
+              <span id="active-difficulty-badge" class="mode-tag">Easy</span>
+            </div>
+          </div>
+
+          <!-- Timer Progress Bar -->
+          <div class="timer-bar-section">
+            <div class="timer-header">
+              <span class="hud-label">Time Remaining</span>
+              <span id="timer-display" class="timer-number">30s</span>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div id="timer-progress-bar" class="timer-fill"></div>
+            </div>
+            <span id="timer-warning-sr" class="sr-only" aria-live="polite"></span>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="game-feedback" class="game-feedback hidden" role="status" aria-live="polite"></div>
+
+          <!-- Puzzle Board -->
+          <div id="puzzle-box" class="puzzle-board">
+            <div id="puzzle-loading" class="puzzle-skeleton">
+              <div class="skeleton-box"></div>
+              <span class="text-small">Loading puzzle...</span>
+            </div>
+
+            <div id="puzzle-error" class="puzzle-error-box hidden">
+              <p>Could not load the puzzle image. Check your connection and try again.</p>
+              <button id="btn-retry-puzzle" class="btn-pill btn-pill-outline btn-pill-sm" type="button">
+                Retry
+              </button>
+            </div>
+
+            <img id="puzzle-image" class="puzzle-image hidden" alt="Banana visual math equation puzzle" />
+          </div>
+
+          <!-- On-Screen Number Keypad -->
+          <form id="answer-form" class="answer-form">
+            <input type="hidden" id="answer-input" value="" />
+
+            <div id="keypad-grid" class="keypad-grid" role="group" aria-label="Select answer digit 0 to 9">
+              <button type="button" class="keypad-key" data-digit="1" aria-pressed="false" disabled>1</button>
+              <button type="button" class="keypad-key" data-digit="2" aria-pressed="false" disabled>2</button>
+              <button type="button" class="keypad-key" data-digit="3" aria-pressed="false" disabled>3</button>
+              <button type="button" class="keypad-key" data-digit="4" aria-pressed="false" disabled>4</button>
+              <button type="button" class="keypad-key" data-digit="5" aria-pressed="false" disabled>5</button>
+              <button type="button" class="keypad-key" data-digit="6" aria-pressed="false" disabled>6</button>
+              <button type="button" class="keypad-key" data-digit="7" aria-pressed="false" disabled>7</button>
+              <button type="button" class="keypad-key" data-digit="8" aria-pressed="false" disabled>8</button>
+              <button type="button" class="keypad-key" data-digit="9" aria-pressed="false" disabled>9</button>
+              <button type="button" class="keypad-key" data-digit="0" aria-pressed="false" disabled>0</button>
+            </div>
+
+            <div class="keypad-actions">
+              <button type="button" id="btn-keypad-clear" class="btn-pill btn-pill-outline" disabled>Clear</button>
+              <button type="submit" id="btn-submit-answer" class="btn-pill btn-pill-primary" disabled>Submit Answer</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Sidebar: Leaderboard & Recent Games -->
+      <aside id="scoreboard-sidebar" class="sidebar-panel" aria-label="Leaderboard and recent games">
+        <div>
+          <div class="leaderboard-header">
+            <h2>Top Players</h2>
+            <span id="leaderboard-live-badge" class="live-indicator live-indicator-connecting" title="Real-time leaderboard connection">
+              <span class="live-indicator-dot"></span>
+              <span class="live-indicator-text">Connecting</span>
+            </span>
+          </div>
+          <p class="sidebar-sub">Global leaderboard updates in real time.</p>
+          <div id="leaderboard-container">
+            <p class="sidebar-sub">Loading leaderboard...</p>
+          </div>
+        </div>
+
+        <hr class="sidebar-divider" />
+
+        <div>
+          <h2>Your Recent Games</h2>
+          <p class="sidebar-sub">Personal match history &amp; bests.</p>
+          <div id="recent-scores-container">
+            <p class="sidebar-sub">Loading recent games...</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Game Over Modal -->
+  <div id="game-over-screen" class="game-over-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+    <div class="game-over-modal">
+      <h2 id="game-over-title">Game Over</h2>
+      <p class="game-over-subtitle">Here is how your run finished:</p>
+
+      <div class="game-over-stats">
+        <div class="stat-box">
+          <span class="stat-title">Final Score</span>
+          <span id="final-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-title">Puzzles Solved</span>
+          <span id="final-correct" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-title">Best Streak</span>
+          <span id="final-max-streak" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-title">Difficulty</span>
+          <span id="final-difficulty" class="stat-value">Easy</span>
+        </div>
+      </div>
+
+      <div id="high-score-alert" class="high-score-banner hidden">
+        New Personal Best!
+      </div>
+
+      <div class="game-over-actions">
+        <button id="btn-play-again" class="btn-pill btn-pill-primary" type="button">Play again</button>
+        <button id="btn-view-leaderboard" class="btn-pill btn-pill-outline" type="button">View leaderboard</button>
+        <a href="/index.html" class="btn-pill btn-pill-outline">Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/leaderboard.js"></script>
+</body>
+</html>

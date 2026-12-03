@@ -1,112 +1,152 @@
 <!--
-  Purpose: User authentication page (login and registration forms)
+  AI-assisted (Antigravity)
+  Purpose: Authentication page (sign in and create account) styled with the Banana Puzzle design system
 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In / Register - Banana Game</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Sign in or create an account to play Banana Puzzle and save your scores.">
+  <title>Sign In - Banana Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="images/bananaLogo5.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
 </head>
-<body class="auth-body">
-  <div class="auth-card">
-    <div class="auth-header">
-      <span class="auth-icon">ðŸŒ</span>
-      <h1>Banana Math Quest</h1>
-      <p class="auth-subtitle">Challenge your mind with visual math puzzles</p>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-link">
+        <img src="images/bananaLogo.png" width="32" height="32" alt="Banana Puzzle logo" class="brand-logo">
+        <span class="brand-name">Banana Puzzle</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Authentication navigation">
+        <a href="/index.html" class="nav-link">Home</a>
+      </nav>
     </div>
+  </header>
 
-    <!-- Alert / notification messages -->
-    <div id="auth-alert" class="alert hidden" role="alert"></div>
+  <main class="auth-page">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Welcome back</h1>
+        <p class="auth-subtitle">Sign in or create an account to track scores and streaks.</p>
+      </div>
 
-    <!-- Tab navigation -->
-    <div class="auth-tabs" role="tablist">
-      <button id="tab-login" class="tab-btn active" role="tab" aria-selected="true" type="button">Sign In</button>
-      <button id="tab-register" class="tab-btn" role="tab" aria-selected="false" type="button">Create Account</button>
+      <!-- Alert / notification messages -->
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <!-- Tab navigation -->
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="tab-btn active" role="tab" aria-selected="true" type="button">Sign In</button>
+        <button id="tab-register" class="tab-btn" role="tab" aria-selected="false" type="button">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="login-identifier">Username or Email</label>
+          <input
+            type="text"
+            id="login-identifier"
+            name="identifier"
+            placeholder="e.g. player1 or player@example.com"
+            required
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              placeholder="Enter password"
+              required
+              autocomplete="current-password"
+            >
+            <button type="button" class="btn-password-toggle" data-toggle-for="login-password" aria-label="Show password" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn-pill btn-pill-primary btn-block">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Registration Form (hidden by default) -->
+      <form id="register-form" class="auth-form hidden" novalidate>
+        <div class="form-group">
+          <label for="register-username">Username</label>
+          <input
+            type="text"
+            id="register-username"
+            name="username"
+            placeholder="Choose a player name (3-30 chars)"
+            required
+            minlength="3"
+            maxlength="30"
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="register-email">Email Address</label>
+          <input
+            type="email"
+            id="register-email"
+            name="email"
+            placeholder="you@example.com"
+            required
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="register-password">Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="register-password"
+              name="password"
+              placeholder="At least 6 characters"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            >
+            <button type="button" class="btn-password-toggle" data-toggle-for="register-password" aria-label="Show password" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-register-submit" class="btn-pill btn-pill-primary btn-block">
+          Create Account
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        <small>Banana Puzzle &bull; CIS046-3 Software for Enterprise</small>
+      </footer>
     </div>
-
-    <!-- Login Form -->
-    <form id="login-form" class="auth-form" novalidate>
-      <div class="form-group">
-        <label for="login-identifier">Username or Email</label>
-        <input
-          type="text"
-          id="login-identifier"
-          name="identifier"
-          placeholder="e.g. player1 or player@example.com"
-          required
-          autocomplete="username"
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="login-password">Password</label>
-        <input
-          type="password"
-          id="login-password"
-          name="password"
-          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
-          required
-          autocomplete="current-password"
-        >
-      </div>
-
-      <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">
-        Sign In
-      </button>
-    </form>
-
-    <!-- Registration Form (hidden by default) -->
-    <form id="register-form" class="auth-form hidden" novalidate>
-      <div class="form-group">
-        <label for="register-username">Username</label>
-        <input
-          type="text"
-          id="register-username"
-          name="username"
-          placeholder="Choose a player name (3-30 chars)"
-          required
-          minlength="3"
-          maxlength="30"
-          autocomplete="username"
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="register-email">Email Address</label>
-        <input
-          type="email"
-          id="register-email"
-          name="email"
-          placeholder="you@example.com"
-          required
-          autocomplete="email"
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="register-password">Password</label>
-        <input
-          type="password"
-          id="register-password"
-          name="password"
-          placeholder="At least 6 characters"
-          required
-          minlength="6"
-          autocomplete="new-password"
-        >
-      </div>
-
-      <button type="submit" id="btn-register-submit" class="btn btn-primary btn-block">
-        Create Account
-      </button>
-    </form>
-
-    <footer class="auth-footer">
-      <small>CIS046-3 Software for Enterprise Assignment</small>
-    </footer>
-  </div>
+  </main>
 
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>

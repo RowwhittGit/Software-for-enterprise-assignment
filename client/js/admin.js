@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Admin dashboard controller for user management, score moderation, and platform stats
  */
 
@@ -41,7 +42,7 @@ async function initAdminPage() {
     const user = meData && meData.user;
 
     if (!user || user.role !== 'admin') {
-      window.location.href = '/index.html';
+      window.location.href = '/game.html';
       return;
     }
 
@@ -633,7 +634,7 @@ function capitalize(str) {
 }
 
 function formatShortDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '--';
   return new Date(iso).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
@@ -642,7 +643,7 @@ function formatShortDate(iso) {
 }
 
 function formatDateTime(iso) {
-  if (!iso) return '—';
+  if (!iso) return '--';
   return new Date(iso).toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',

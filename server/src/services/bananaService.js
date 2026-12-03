@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Service to interact with the external Banana API
  * Source: Marc Conrad's Banana Puzzle API (https://marcconrad.com/uob/banana/doc.php)
  */

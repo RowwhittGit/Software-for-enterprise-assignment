@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Authentication logic and UI event handling for login/registration and game session
  */
 
@@ -101,8 +102,22 @@ function initAuthPage() {
   // If user already has an active session cookie, redirect directly to game page
   window.API.attemptTokenRefresh().then((hasActiveSession) => {
     if (hasActiveSession) {
-      window.location.href = '/index.html';
+      window.location.href = '/game.html';
     }
+  });
+
+  // Show/hide password toggle buttons
+  document.querySelectorAll('.btn-password-toggle').forEach((toggleBtn) => {
+    toggleBtn.addEventListener('click', () => {
+      const targetId = toggleBtn.getAttribute('data-toggle-for');
+      const targetInput = targetId ? document.getElementById(targetId) : null;
+      if (!targetInput) return;
+
+      const isHidden = targetInput.type === 'password';
+      targetInput.type = isHidden ? 'text' : 'password';
+      toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
   });
 
   // Tab switching logic
@@ -172,7 +187,7 @@ function initAuthPage() {
 
       // Redirect to main game page
       setTimeout(() => {
-        window.location.href = '/index.html';
+        window.location.href = '/game.html';
       }, 400);
     } catch (err) {
       showAlert(err.message, 'error');
@@ -243,7 +258,7 @@ function initAuthPage() {
         sessionStorage.setItem('banana_high_score', loginData.user.highScore);
 
         setTimeout(() => {
-          window.location.href = '/index.html';
+          window.location.href = '/game.html';
         }, 400);
       } else {
         tabLogin.click();

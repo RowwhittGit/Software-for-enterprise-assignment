@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Role-based authorization middleware for protecting admin routes
  *
  * WHY we re-load the user from the database on every request instead of

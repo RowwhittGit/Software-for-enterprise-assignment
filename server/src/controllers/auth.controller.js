@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Authentication controller handlers for player registration and login
  */
 
