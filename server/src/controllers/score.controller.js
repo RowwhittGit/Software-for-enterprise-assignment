@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Controller functions for saving game scores, viewing player history, and global leaderboard
  */
 

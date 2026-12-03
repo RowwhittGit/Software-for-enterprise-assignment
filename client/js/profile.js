@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Profile page controller for viewing player statistics, difficulty records, and match history
  */
 

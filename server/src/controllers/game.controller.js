@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Game controller handling server-authoritative sessions, puzzles, answers, and game completion
  */
 

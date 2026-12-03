@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Server-Sent Events (SSE) manager for broadcasting real-time leaderboard updates
  */
 

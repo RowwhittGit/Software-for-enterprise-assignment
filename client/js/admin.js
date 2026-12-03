@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Admin dashboard controller for user management, score moderation, and platform stats
  */
 

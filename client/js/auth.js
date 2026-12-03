@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Authentication logic and UI event handling for login/registration and game session
  */
 

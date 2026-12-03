@@ -1,4 +1,5 @@
 /**
+ * Assisted by Antigravity
  * Purpose: Leaderboard display, updates, and real-time SSE stream subscription
  */
 
